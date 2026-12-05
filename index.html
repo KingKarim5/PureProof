@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PureProof</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a QC lab's daily tool, calm and exact
+   IDEA a lot passport: every lot collects stamps (sealed, checked, signed, certified, re-scanned, lab) as it moves
+   PICTURE the scan's spectrum drawn large against the genuine range, with the band that drove the flag
+   COLOUR white ground, warm ink, a turmeric-yellow band, chilli red for fails, leaf green for passes
+   TYPE Archivo 800 display + IBM Plex Sans text, Plex Mono for fingerprints
+   LAYOUT yellow band with brand and nav; chart two-thirds left, checks right on a laptop; stacked on a phone */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#15120d);--ink:light-dark(#1f1a12,#f3eee4);--mut:light-dark(#6b6355,#b5ac9a);
+--line:light-dark(#e7e0d2,#3a3328);--panel:light-dark(#fbf8f2,#1d1913);--range:light-dark(#ece5d6,#332c21);
+--tur:#f2b51c;--turdeep:light-dark(#8a5a00,#f5c95a);--turwash:light-dark(#fdf1d3,#3a2c0b);
+--red:light-dark(#b8341c,#ff8a6e);--redwash:light-dark(#fbe6e0,#3d1a12);
+--ok:light-dark(#1d7448,#6fd8a2);--okwash:light-dark(#e1f2e8,#12301f);
+--head:'Archivo',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'IBM Plex Sans',system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--tur);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,4vw);padding-right:max(16px,4vw)}
+.top{background:var(--tur);color:#1f1a12}
+.bar{display:flex;align-items:center;gap:8px 22px;flex-wrap:wrap;padding-top:12px;padding-bottom:12px}
+.brand{display:flex;align-items:center;gap:9px;font:800 22px/1 var(--head);letter-spacing:-.02em;text-decoration:none}
+nav{display:flex;gap:2px;flex-wrap:wrap}
+nav a{text-decoration:none;font-weight:600;font-size:15px;padding:9px 12px;border-radius:999px}
+nav a:hover{background:rgba(31,26,18,.1)}
+nav a.on{background:#1f1a12;color:#f2b51c}
+.who{margin-left:auto;font-size:14px}
+.rule{font-size:14px;color:var(--mut);padding-top:10px;padding-bottom:10px;border-bottom:1px solid var(--line);display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center}
+.rule button{margin-left:auto;background:none;border:1px solid var(--line);border-radius:6px;padding:5px 10px;font-size:14px;cursor:pointer}
+main{padding-top:26px;padding-bottom:56px}
+h1{font:800 clamp(30px,4vw,44px)/1.05 var(--head);letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance}
+h2{font:600 20px/1.2 var(--head);margin:0 0 12px}
+h3{font-size:16px;margin:0}
+.lede{color:var(--mut);margin:0 0 20px;max-width:70ch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+.g2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;align-items:start}
+.g2e{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.mt{margin-top:18px}
+.note{font-size:14px;color:var(--mut)}
+.mono{font-family:var(--mono);font-size:14px;overflow-wrap:anywhere}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.chip{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.chip.wrap{white-space:normal}
+.c-ok{background:var(--okwash);color:var(--ok)}.c-no{background:var(--redwash);color:var(--red)}.c-mid{background:var(--turwash);color:var(--turdeep)}.c-off{background:var(--range);color:var(--mut)}
+.btn{display:inline-flex;align-items:center;min-height:44px;border:0;border-radius:8px;padding:10px 16px;font-weight:600;cursor:pointer;text-decoration:none;background:var(--ink);color:var(--bg)}
+.btn.sec{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.btn.warn{background:var(--red);color:#fff}
+.btn:hover{filter:brightness(1.1)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin-bottom:18px}
+.stat{border-top:3px solid var(--ink);padding-top:8px}
+.stat b{display:block;font:800 32px/1.1 var(--head)}
+.stat span{font-size:14px;color:var(--mut)}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.filters button{border:1.5px solid var(--line);background:var(--bg);border-radius:999px;padding:7px 14px;cursor:pointer;font-weight:600;font-size:14px;min-height:40px}
+.filters button.on{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th{text-align:left;font-size:13px;color:var(--mut);font-weight:600;padding:8px 10px;border-bottom:1.5px solid var(--ink)}
+td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}
+tr.go{cursor:pointer}tr.go:hover td{background:var(--range)}
+.fig{position:relative;min-height:320px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px 'IBM Plex Sans',sans-serif;fill:var(--mut);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.legend{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:14px;color:var(--mut);margin-top:8px}
+.legend i{display:inline-block;width:18px;height:10px;margin-right:6px;vertical-align:middle;border-radius:2px}
+.ev{border:1px solid var(--line);border-left:5px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:10px;background:var(--bg)}
+.ev.bad{border-left-color:var(--red)}.ev.mid{border-left-color:var(--tur)}.ev.good{border-left-color:var(--ok)}
+.ev .h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.ev p{margin:4px 0 0;font-size:15px}
+.kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;font-size:15px}
+.kv>span:nth-child(odd){color:var(--mut)}
+.pass{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:14px 0 20px}
+.stamp{border:2px dashed var(--line);border-radius:10px;padding:8px 10px;font-size:13px;color:var(--mut);min-height:64px}
+.stamp b{display:block;font-size:14px}
+.stamp.ok{border-style:solid;border-color:var(--ok);color:var(--ok);background:var(--okwash)}
+.stamp.no{border-style:solid;border-color:var(--red);color:var(--red);background:var(--redwash)}
+.stamp.mid{border-style:solid;border-color:var(--tur);color:var(--turdeep);background:var(--turwash)}
+fieldset{border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:0 0 14px}
+legend{font-weight:600;padding:0 6px}
+label.opt{display:flex;gap:10px;align-items:flex-start;padding:8px 0;cursor:pointer}
+label.opt input{margin-top:5px;width:18px;height:18px;flex:none}
+label.opt small{display:block;color:var(--mut);font-size:14px}
+.field{display:block;margin:0 0 12px}
+.field>span{display:block;font-weight:600;margin-bottom:4px}
+input[type=text],input[type=number],select,textarea{width:100%;font-size:16px;border:1.5px solid var(--line);border-radius:8px;padding:10px 11px;background:var(--bg);min-height:44px}
+textarea{min-height:90px;resize:vertical}
+.err{color:var(--red);font-size:14px;margin-top:6px}
+.flash{background:var(--okwash);color:var(--ok);border-radius:8px;padding:12px 14px;margin-bottom:16px;font-weight:500}
+.flash.no{background:var(--redwash);color:var(--red)}
+.log{list-style:none;margin:0;padding:0}
+.log li{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:12px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.log time{color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cert{background:var(--bg);border:2px solid var(--ink);border-radius:12px;padding:22px 24px;max-width:680px}
+.cert .rows>div{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.cert .rows>div>span:first-child{color:var(--mut);flex:none}
+.cert .rows>div>span:last-child{text-align:right}
+.qrrow{display:flex;gap:16px;align-items:center;margin-top:16px;flex-wrap:wrap}
+.qr{width:120px;height:120px;background:#fff;padding:6px;border:1px solid var(--line);flex:none}
+.qr svg{width:100%;height:100%;display:block}
+.ladder{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:12px 0}
+.ladder div{padding:10px 12px;border:1px solid var(--line);font-size:14px;color:var(--mut)}
+.ladder div b{display:block;font-size:15px}
+.ladder div.on{background:var(--okwash);color:var(--ok);border-color:var(--ok)}
+.state{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;padding:16px 18px;border-radius:10px;margin-bottom:14px}
+.state b{font:800 26px/1.1 var(--head)}
+.state.ok{background:var(--okwash);color:var(--ok)}.state.mid{background:var(--turwash);color:var(--turdeep)}.state.no{background:var(--redwash);color:var(--red)}
+.steps{list-style:none;padding:0;margin:0}
+.steps li{padding:9px 0 9px 30px;position:relative;border-bottom:1px dashed var(--line);color:var(--mut)}
+.steps li:before{content:"";position:absolute;left:4px;top:14px;width:12px;height:12px;border-radius:50%;border:2px solid var(--line)}
+.steps li.done{color:var(--ink)}.steps li.done:before{background:var(--ok);border-color:var(--ok)}
+.meter{height:10px;background:var(--range);border-radius:5px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ink)}
+.spark{display:flex;align-items:flex-end;gap:3px;height:34px;width:120px}
+.spark i{flex:1;background:var(--mut);border-radius:2px 2px 0 0}
+.spark i.w{background:var(--tur)}.spark i.f{background:var(--red)}
+.labs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.lab{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;background:var(--panel)}
+.lab b{display:block;font-size:15px}
+.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--bg);padding:9px 14px;cursor:pointer;font-weight:600;min-height:42px}
+.seg button.on{background:var(--ink);color:var(--bg)}
+footer{font-size:14px;color:var(--mut);padding-bottom:40px;border-top:1px solid var(--line);padding-top:16px}
+@media(max-width:1000px){.who{display:none}.pass{grid-template-columns:repeat(3,minmax(0,1fr))}.labs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:860px){.g2,.g2e,.g3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){nav a{padding:8px 9px;font-size:14px}.pass{grid-template-columns:repeat(2,minmax(0,1fr))}.labs{grid-template-columns:repeat(2,minmax(0,1fr))}.ladder{grid-template-columns:minmax(0,1fr)}.fig{min-height:260px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="#lots"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11" fill="none" stroke="#1f1a12" stroke-width="2.5" stroke-dasharray="3 2"/><path d="M8 13.5l3.4 3.4L18.5 9" fill="none" stroke="#1f1a12" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>PureProof</a>
+    <nav id="nav" aria-label="Screens">
+      <a href="#lots" data-v="lots">Lots</a>
+      <a href="#new" data-v="new">New scan</a>
+      <a href="#verify" data-v="verify">Verify</a>
+      <a href="#arrivals" data-v="arrivals">Arrivals</a>
+      <a href="#suppliers" data-v="suppliers">Suppliers</a>
+      <a href="#labs" data-v="labs">Labs and models</a>
+    </nav>
+    <span class="who">QC lab, Dhaka plant</span>
+  </div>
+</header>
+<div class="wrap rule"><span><b>Round 1 interactive mockup.</b> It runs only in your browser. There is no backend, database or AI code yet, as the Aethermind 2026 rules require. Lots, suppliers and AI results are illustrative sample data, saved on this device.</span><button type="button" id="reset">Reset the demo</button></div>
+<main class="wrap" id="app"><p>Loading the demo…</p></main>
+<footer class="wrap">PureProof · Aethermind 2026 · Track 2.3, Daily Goods (FMCG) and Retail · SDG target 2.1. In the build, AI checks are trained on public, labelled research data: turmeric with 0–9% wheat flour (Mendeley, CC BY 4.0), UK honey SORS (Cranfield, CC BY-ND 4.0), Quadram Institute repeat measurements and milk NIR (Mendeley, CC BY 4.0). See DATASETS.md.</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+{
+const KEY='pureproof-r1-demo', VER=3;
+const app=document.getElementById('app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const hm=ms=>{const d=new Date(ms);return pad(d.getHours())+':'+pad(d.getMinutes())};
+const day=ms=>{const d=new Date(ms);return d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear()};
+const isToday=ms=>new Date(ms).toDateString()===new Date().toDateString();
+const when=ms=>{const d=new Date(ms),y=new Date();y.setDate(y.getDate()-1);
+  if(isToday(ms))return 'Today '+hm(ms);if(d.toDateString()===y.toDateString())return 'Yesterday '+hm(ms);return d.getDate()+' '+MON[d.getMonth()]+', '+hm(ms)};
+const wait=ms=>new Promise(r=>setTimeout(r,matchMedia('(prefers-reduced-motion: reduce)').matches?0:ms));
+
+/* ---------- products and the demo sample library (illustrative, fixed per sample) ---------- */
+const PRODUCTS={
+  turmeric:{name:'Raw turmeric',noun:'turmeric',pre:'T',instr:['FTIR-02','FTIR-01'],tech:'ATR-FTIR',axis:'Wavenumber (cm⁻¹)',from:4000,to:650,ticks:[4000,3000,2000,1500,1000],claim:'100% pure turmeric',target:'wheat flour'},
+  honey:{name:'Honey',noun:'honey',pre:'H',instr:['SORS-01'],tech:'Through-jar SORS Raman',axis:'Raman shift (cm⁻¹)',from:300,to:1600,ticks:[400,600,800,1000,1200,1400],claim:'Pure natural honey',target:'syrup'}
+};
+const SAMPLES={
+  't-pure':{p:'turmeric',label:'Genuine turmeric (0% flour)',kind:'pure',pct:0,lo:0,hi:1,pctl:46},
+  't-f2':{p:'turmeric',label:'Turmeric with about 2% wheat flour',kind:'flour',pct:2,lo:1,hi:4,pctl:96},
+  't-f5':{p:'turmeric',label:'Turmeric with about 5% wheat flour',kind:'flour',pct:5,lo:3,hi:7,pctl:99.4},
+  't-f9':{p:'turmeric',label:'Turmeric with about 9% wheat flour',kind:'flour',pct:9,lo:7,hi:11,pctl:99.9},
+  't-unk':{p:'turmeric',label:'Turmeric with an additive the model was never trained on',kind:'unk',pct:0,lo:0,hi:1,pctl:99.7},
+  't-copy':{p:'turmeric',label:'Re-saved copy of an earlier lot\'s scan',kind:'copy'},
+  'h-pure':{p:'honey',label:'Genuine honey',kind:'pure',pct:0,lo:0,hi:6,pctl:41},
+  'h-rice':{p:'honey',label:'Honey with about 20% rice syrup',kind:'rice',pct:20,lo:12,hi:28,pctl:99.5},
+  'h-beet':{p:'honey',label:'Honey with about 30% sugar-beet syrup',kind:'beet',pct:30,lo:22,hi:38,pctl:99.8},
+  'h-copy':{p:'honey',label:'Re-saved copy of an earlier lot\'s scan',kind:'copy'}
+};
+const ADULT={flour:'wheat flour',rice:'rice syrup',beet:'sugar-beet syrup'};
+const REGION={flour:[1200,950,'starch bands'],unk:[1660,1300,'unusual bands'],rice:[900,990,'maltose band'],beet:[800,870,'sucrose band']};
+const ARRIVAL={
+  turmeric:{swap:{kind:'flour',pct:7,ratio:3.4,ai:'About 7% wheat flour (90% range 5–9%)'},dilute:{kind:'flour',pct:4,ratio:1.7,ai:'About 4% wheat flour (90% range 2–6%)'}},
+  honey:{swap:{kind:'rice',pct:25,ratio:3.1,ai:'About 25% rice syrup (90% range 17–33%)'},dilute:{kind:'beet',pct:15,ratio:1.9,ai:'About 15% sugar-beet syrup (90% range 8–22%)'}}
+};
+const ARR_LABEL={same:'A pack from the certified batch',swap:'A pack from a different, adulterated batch',dilute:'The certified batch, cut with filler after sign-off'};
+
+/* ---------- illustrative spectra, drawn in the browser ---------- */
+const gs=(w,c,s,h)=>h*Math.exp(-(((w-c)/s)**2)/2);
+const BASE={
+  turmeric:w=>0.06+gs(w,3300,180,.30)+gs(w,2925,40,.16)+gs(w,2855,30,.10)+gs(w,1625,45,.42)+gs(w,1510,22,.36)+gs(w,1430,30,.22)+gs(w,1280,35,.30)+gs(w,1150,30,.26)+gs(w,1025,40,.50)+gs(w,960,25,.20)+gs(w,810,30,.18),
+  honey:w=>0.08+0.00005*(w-300)+gs(w,425,15,.35)+gs(w,520,18,.42)+gs(w,630,14,.30)+gs(w,710,12,.18)+gs(w,820,14,.38)+gs(w,870,12,.30)+gs(w,920,10,.15)+gs(w,1060,16,.48)+gs(w,1125,14,.40)+gs(w,1265,16,.30)+gs(w,1365,14,.33)+gs(w,1460,16,.28)
+};
+const ADD={flour:w=>gs(w,1080,35,.08)+gs(w,1000,40,.14)+gs(w,1150,25,.05),unk:w=>gs(w,1590,22,.12)+gs(w,1340,18,.09)+gs(w,1480,15,.05),
+  rice:w=>gs(w,480,14,.10)+gs(w,940,12,.12)+gs(w,1080,14,.05),beet:w=>gs(w,835,10,.12)+gs(w,1130,12,.08)+gs(w,550,12,.06)};
+const UNIT={flour:5,unk:1,rice:20,beet:30};
+function specFn(p,kind,pct,seed,amp=1){const b=BASE[p],a=ADD[kind],k=a?(kind==='unk'?1:pct/UNIT[kind]):0;
+  return w=>b(w)+(a?a(w)*k:0)+amp*(0.004*Math.sin(w/23+seed)+0.003*Math.sin(w/7.3+seed*2))}
+
+async function sha(text){
+  try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));return {h:[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''),alg:'SHA-256'}}
+  catch(e){let out='';for(let r=0;r<8;r++){let h=0x811c9dc5^r;for(const ch of text){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)>>>0}out+=h.toString(16).padStart(8,'0')}return {h:out,alg:'FNV (this browser blocks SHA-256)'}}
+}
+
+/* ---------- state ---------- */
+let S=null;const UI={filter:'action',flash:null,arrCert:null,lastRescan:null,flAlgo:'fedprox',flRound:20,newProduct:'turmeric',newSample:'t-pure'};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const lot=id=>S.lots.find(l=>l.id===id);
+const srcFor=(p,sup)=>{const ok=S.lots.filter(o=>o.product===p&&!o.copyOf&&!o.flaggedByAI).sort((a,b)=>b.at-a.at);return ok.find(o=>o.supplier===sup)||ok[0]||null};
+const supplierNames=()=>[...new Set(S.suppliers.concat(S.lots.map(l=>l.supplier)))];
+
+function results(l){
+  const P=PRODUCTS[l.product],s=SAMPLES[l.eff],src=l.copyOf?lot(l.copyOf):null;
+  const found=!!ADULT[s.kind],out=s.pctl>99;
+  const adult=found?{st:'bad',chip:'Likely adulterated',text:`About ${s.pct}% ${ADULT[s.kind]}. 90% range: ${s.lo}–${s.hi}%.`}
+    :{st:'good',chip:'None found',text:`No ${P.target} found. 90% range: ${s.lo}–${s.hi}%.`};
+  const unknown=out?{st:'bad',chip:'Outside genuine range',text:`Further from genuine ${P.noun} than ${s.pctl>=99.5?'99.5':'99'}% of sealed genuine scans. This can catch adulterants the model has never seen.`}
+    :{st:'good',chip:'Within genuine range',text:`Typical of genuine ${P.noun}: ${Math.round(s.pctl)}th percentile of genuine scans (limit: 99th).`};
+  const earlier=S.lots.filter(o=>o.product===l.product&&o.at<l.at).length;
+  const real=src?{st:'bad',chip:'Copied scan',text:`Similarity 0.9996 to the scan of lot ${src.id} (${when(src.at)}). Limit: 0.9980, set from real repeat measurements. The file fingerprint differs only because the file was re-saved.`}
+    :{st:'good',chip:'New scan',text:`No match among ${earlier} earlier sealed ${P.noun} scans from this lab.`};
+  const c=l.claim.toLowerCase(),pure=/100\s*%|pure|unadulterated|natural|genuine|খাঁটি/.test(c);
+  const claim=found&&pure?{st:'bad',chip:'Conflict',text:`Claim: "${l.claim}". Scan: adulterated.`}
+    :found?{st:'mid',chip:'Claim silent',text:`Claim: "${l.claim}". It doesn't mention the ${ADULT[s.kind]} the scan shows.`}
+    :out&&pure?{st:'mid',chip:'Can\'t confirm',text:`Claim: "${l.claim}". The scan is unusual, so purity can't be confirmed without a lab test.`}
+    :{st:'good',chip:'Agrees',text:`Claim: "${l.claim}". The scan agrees.`};
+  return {adult,unknown,real,claim,found,out,copy:!!src};
+}
+function aiShort(l){const s=SAMPLES[l.eff];if(l.copyOf)return `Matches the scan of lot ${l.copyOf}`;if(ADULT[s.kind])return `About ${s.pct}% ${ADULT[s.kind]}`;if(s.pctl>99)return 'Unusual pattern: send to lab';return 'No adulteration found'}
+const STATUS={ready:['Ready to sign','c-ok'],flag:['AI flag: decide','c-no'],review:['Possible copy','c-mid'],held:['Held for lab','c-mid'],certified:['Certified','c-ok'],rejected:['Rejected','c-no'],void:['Fresh scan requested','c-off']};
+const chip=st=>`<span class="chip ${STATUS[st][1]}">${STATUS[st][0]}</span>`;
+const ev=(l,at,text)=>l.events.push({at,text});
+
+async function scan({product,supplier,instr,claim,sample,at}){
+  const P=PRODUCTS[product];S.seq[product]=(S.seq[product]||0)+1;
+  const id=P.pre+'-'+String(S.seq[product]).padStart(4,'0');
+  let eff=sample,seed=(S.seq[product]*7.31)%6.28,copyOf=null;
+  if(SAMPLES[sample].kind==='copy'){
+    const src=srcFor(product,supplier);
+    if(src){copyOf=src.id;eff=src.eff;seed=src.seed}else eff=product==='turmeric'?'t-pure':'h-pure';
+  }
+  const s=SAMPLES[eff],f=specFn(product,s.kind,s.pct,seed);let pts='';
+  for(let i=0;i<=256;i++){const w=P.from+(P.to-P.from)*i/256;pts+=f(w).toFixed(5)+','}
+  const hsh=await sha(`${pts}|${instr}|${at}|${id}`);
+  const l={id,product,supplier,instr,claim:claim||P.claim,sample,eff,seed,copyOf,at,hash:hsh.h,alg:hsh.alg,status:'ready',events:[],decision:null,lab:null,cert:null};
+  S.lots.push(l);
+  const r=results(l);
+  l.status=r.copy?'review':(r.found||r.out)?'flag':'ready';l.flaggedByAI=l.status!=='ready';
+  ev(l,at,`Scan sealed on ${instr} (${hsh.alg} fingerprint ${hsh.h.slice(0,8)}…)`);
+  ev(l,at,`AI checks done: ${aiShort(l)}`);
+  return l;
+}
+function certify(l,level,by,at,overrides,notes){
+  const P=PRODUCTS[l.product],r=results(l);
+  const ai=l.lab&&l.lab.result==='pure'?`AI flagged: ${aiShort(l).toLowerCase()}; lab report ${l.lab.report} found the lot pure`
+    :[r.found?r.adult.text.split('.')[0]:'No adulteration found',r.out?'outside genuine range':'within genuine range',r.copy?'copied scan':'new scan',r.claim.chip==='Agrees'?'claim agrees':'claim: '+r.claim.chip.toLowerCase()].join('; ');
+  const c={id:`PP-${l.id.replace('-','')}-${l.hash.slice(0,4).toUpperCase()}`,lot:l.id,product:`${P.name}, lot ${l.id}`,claim:l.claim,
+    scanned:`${l.instr}, ${day(l.at)}, ${hm(l.at)}`,ai,by,overrides:overrides||'None',issued:at,level,notes:notes||[],rescans:[]};
+  return c;
+}
+const FIELDS=[['id','Certificate ID'],['product','Product'],['claim','Claim'],['scanned','Scanned'],['ai','AI result'],['by','Signed by'],['overrides','Overrides']];
+const canon=f=>FIELDS.map(([k,n])=>n+': '+f[k]).join('\n');
+async function issue(c){c.fp=(await sha(canon(c))).h;S.certs[c.id]=c;return c}
+const verifyUrl=id=>location.href.split('#')[0]+'#verify-'+id;
+const certText=c=>`PureProof certificate\n${canon(c)}\nFingerprint: ${c.fp.slice(0,16)}\nVerify at: ${verifyUrl(c.id)}`;
+
+async function decide(l,kind,reason,by,at){
+  l.decision={kind,reason,by,at};
+  if(kind==='approve'||kind==='override'){
+    const c=await issue(certify(l,1,by,at,kind==='override'?`AI flag overridden by ${by}: "${reason}"`:'None'));
+    l.cert=c.id;l.status='certified';ev(l,at,`${kind==='override'?'AI flag overridden and signed':'Approved and signed'} by ${by}. Certificate ${c.id} issued (Self-checked).`);
+    return `Signed. Certificate ${c.id} issued for lot ${l.id}.`;
+  }
+  if(kind==='hold'){l.status='held';ev(l,at,`Held by ${by}. One sealed sample sent to the accredited lab.${reason?' Note: "'+reason+'"':''}`);return `Lot ${l.id} held. A lab request was created; no certificate until the report is attached.`}
+  l.status='void';ev(l,at,`Fresh scan requested by ${by}. This scan can't be used for a certificate.`);return `Lot ${l.id} can't be certified on this scan. Scan a fresh sample in person.`;
+}
+async function labReport(l,report,result,pct,by,at){
+  l.lab={report,result,pct,at};
+  if(result==='pure'){
+    const c=await issue(certify(l,3,by,at,'None',[`AI flag cleared by accredited lab report ${report}`]));
+    l.cert=c.id;l.status='certified';ev(l,at,`Lab report ${report}: pure. Certificate ${c.id} issued (Lab-confirmed).`);
+    return `Lab report saved. Certificate ${c.id} issued at Lab-confirmed.`;
+  }
+  l.status='rejected';ev(l,at,`Lab report ${report}: adulterated${pct?' ('+pct+'%)':''}. Lot rejected; supplier scorecard updated; this result becomes a new training label.`);
+  return `Lab report saved. Lot ${l.id} rejected and added to the supplier's record.`;
+}
+function rescan(c,arrival,by,at){
+  const l=lot(c.lot),P=PRODUCTS[l.product];
+  const A=arrival==='same'?{match:true,ratio:+(0.4+((l.seed*3)%0.4)).toFixed(1),ai:results(l).adult.text.split('. 90%')[0]}:{match:false,...ARRIVAL[l.product][arrival]};
+  const rec={at,by,arrival,match:A.match,ratio:A.ratio,ai:A.ai,kind:A.kind,pct:A.pct,seed:(at/1000)%6.28};
+  c.rescans.push(rec);
+  if(A.match){if(c.level<2)c.level=2;ev(l,at,`Arrival re-scan by ${by} matched. Trust level: ${LEVEL[c.level]}.`)}
+  else{c.notes.push(`Arrival re-scan on ${day(at)} by ${by} did not match the certified scan; delivery held`);ev(l,at,`Arrival re-scan by ${by} did NOT match (${A.ai}). Delivery held; supplier notified.`)}
+  return rec;
+}
+const LEVEL={1:'Self-checked',2:'Re-scan matched',3:'Lab-confirmed'};
+
+function newState(){
+  const ref=(base,trend)=>[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);d.setHours(8,3+i%3,0,0);return {at:d.getTime(),drift:Math.round(base+trend*i+((i*37)%9)-4)}});
+  return {v:VER,seq:{turmeric:410,honey:52},lots:[],certs:{},suppliers:['Trader 3, Bogura','Trader 6, Rangpur','Trader 9, Sirajganj','Trader 14, Bogura','Apiary 2, Satkhira','Apiary 5, Sirajganj'],
+    instruments:[{id:'FTIR-01',product:'turmeric',refs:ref(16,1)},{id:'FTIR-02',product:'turmeric',refs:ref(22,0)},{id:'SORS-01',product:'honey',refs:ref(24,6)}],
+    models:{turmeric:{inUse:'v1.3',next:'v1.4'},honey:{inUse:'v1.1',next:'v1.2'}}};
+}
+async function seed(){
+  S=newState();
+  const T=(d,h,m)=>{const x=new Date();x.setDate(x.getDate()-d);x.setHours(h,m,0,0);return x.getTime()};
+  const N=k=>Date.now()-k*60000, QA='QA officer, Dhaka plant',WH='Warehouse QA, supershop';
+  const sc=(o)=>scan({claim:'',instr:PRODUCTS[o.product].instr[0],...o});
+  let l,c;
+  l=await sc({product:'turmeric',supplier:'Trader 3, Bogura',sample:'t-pure',at:T(9,10,12)});await decide(l,'approve','',QA,T(9,10,31));
+  l=await sc({product:'turmeric',supplier:'Trader 14, Bogura',sample:'t-pure',instr:'FTIR-01',at:T(9,11,2)});await decide(l,'approve','',QA,T(9,11,20));
+  l=await sc({product:'honey',supplier:'Apiary 2, Satkhira',sample:'h-pure',at:T(8,9,40)});await decide(l,'approve','',QA,T(8,10,5));rescan(S.certs[l.cert],'same',WH,T(6,9,14));
+  l=await sc({product:'turmeric',supplier:'Trader 14, Bogura',sample:'t-f5',at:T(8,12,15)});await decide(l,'hold','',QA,T(8,12,40));await labReport(l,'BSTI-2026-1176','adulterated',6,QA,T(4,15,0));
+  l=await sc({product:'turmeric',supplier:'Trader 9, Sirajganj',sample:'t-pure',at:T(7,10,5)});await decide(l,'approve','',QA,T(7,10,22));
+  l=await sc({product:'turmeric',supplier:'Trader 6, Rangpur',sample:'t-unk',instr:'FTIR-01',at:T(7,14,30)});await decide(l,'hold','Colour looks normal; sending to lab to be safe',QA,T(7,14,52));await labReport(l,'BCSIR-2026-0884','pure',0,QA,T(3,11,30));
+  l=await sc({product:'honey',supplier:'Apiary 5, Sirajganj',sample:'h-rice',at:T(6,11,0)});await decide(l,'hold','',QA,T(6,11,18));await labReport(l,'BSTI-2026-1190','adulterated',18,QA,T(2,16,10));
+  l=await sc({product:'turmeric',supplier:'Trader 3, Bogura',sample:'t-pure',at:T(5,9,50)});await decide(l,'approve','',QA,T(5,10,8));rescan(S.certs[l.cert],'same',WH,T(2,9,30));
+  l=await sc({product:'turmeric',supplier:'Trader 14, Bogura',sample:'t-f9',at:T(3,10,40)});await decide(l,'hold','',QA,T(3,11,0));
+  l=await sc({product:'turmeric',supplier:'Trader 14, Bogura',sample:'t-pure',at:T(2,13,20)});await decide(l,'approve','',QA,T(2,13,41));rescan(S.certs[l.cert],'swap',WH,T(1,10,5));
+  l=await sc({product:'turmeric',supplier:'Trader 6, Rangpur',sample:'t-f2',instr:'FTIR-01',at:T(1,15,10)});await decide(l,'override','Supplier sent its own lab report BCSIR-2026-0901 showing the lot is pure; sample the next lot closely',QA,T(1,15,40));
+  await sc({product:'turmeric',supplier:'Trader 3, Bogura',sample:'t-pure',at:N(170)});
+  await sc({product:'turmeric',supplier:'Trader 14, Bogura',sample:'t-f5',at:N(140)});
+  await sc({product:'honey',supplier:'Apiary 2, Satkhira',sample:'h-pure',at:N(115)});
+  await sc({product:'turmeric',supplier:'Trader 9, Sirajganj',sample:'t-copy',at:N(90)});
+  await sc({product:'honey',supplier:'Apiary 5, Sirajganj',sample:'h-beet',at:N(55)});
+  await sc({product:'turmeric',supplier:'Trader 6, Rangpur',sample:'t-f2',instr:'FTIR-01',at:N(25)});
+  save();
+}
+
+/* ---------- charts ---------- */
+function chart(svg,draw){svg._draw=draw;if(!svg._ro){svg._ro=new ResizeObserver(()=>svg._draw&&svg._draw());svg._ro.observe(svg)}draw()}
+function spec(svg,p,lines,band,region){
+  const P=PRODUCTS[p];
+  chart(svg,()=>{
+    const W=svg.clientWidth||600,H=svg.clientHeight||300,m={l:16,r:16,t:22,b:44};
+    const X=w=>m.l+(w-P.from)/(P.to-P.from)*(W-m.l-m.r);
+    const n=Math.max(120,Math.floor((W-m.l-m.r)/3)),ws=[...Array(n+1)].map((_,i)=>P.from+(P.to-P.from)*i/n);
+    let mx=0;lines.forEach(L=>ws.forEach(w=>{mx=Math.max(mx,L.f(w))}));if(band)ws.forEach(w=>{mx=Math.max(mx,band.f(w)+band.d)});mx=mx*1.08;
+    const Y=a=>H-m.b-a/mx*(H-m.t-m.b),path=f=>ws.map((w,i)=>(i?'L':'M')+X(w).toFixed(1)+','+Y(f(w)).toFixed(1)).join('');
+    let s='';
+    if(region){const a=X(region[0]),b=X(region[1]),x0=Math.min(a,b);s+=`<rect x="${x0}" y="${m.t}" width="${Math.abs(b-a)}" height="${H-m.t-m.b}" fill="var(--turwash)" stroke="var(--tur)" stroke-dasharray="4 3"/><text x="${x0+Math.abs(b-a)/2}" y="${m.t-6}" text-anchor="middle" style="fill:var(--turdeep)">${region[2]}</text>`}
+    if(band)s+=`<path d="${path(w=>band.f(w)+band.d)}${ws.slice().reverse().map(w=>'L'+X(w).toFixed(1)+','+Y(Math.max(0,band.f(w)-band.d)).toFixed(1)).join('')}Z" fill="var(--range)"/>`;
+    lines.forEach(L=>{s+=`<path d="${path(L.f)}" fill="none" stroke="${L.c}" stroke-width="${L.w||2}"${L.dash?` stroke-dasharray="${L.dash}"`:''}/>`});
+    s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${H-m.b}" y2="${H-m.b}" stroke="var(--mut)"/>`;
+    P.ticks.filter((t,i)=>W>=520||i%2===0).forEach(t=>{s+=`<text x="${X(t)}" y="${H-m.b+17}" text-anchor="middle">${t}</text>`});
+    s+=`<text x="${(W)/2}" y="${H-6}" text-anchor="middle">${P.axis}</text>`;
+    svg.innerHTML=s;
+  });
+}
+
+/* ---------- views ---------- */
+function vLots(){
+  const today=S.lots.filter(l=>isToday(l.at)),cnt=(...st)=>S.lots.filter(l=>st.includes(l.status)).length;
+  const need=cnt('flag','review','ready');
+  const F={action:['Needs a decision',l=>['flag','review','ready'].includes(l.status)],held:['Held for lab',l=>l.status==='held'],done:['Certified',l=>l.status==='certified'],all:['All lots',()=>true]};
+  const rows=S.lots.filter(F[UI.filter][1]).sort((a,b)=>b.at-a.at);
+  return `<h1>${need?`${need} lot${need>1?'s':''} need${need>1?'':'s'} a decision`:'Every lot has a decision'}</h1>
+  <p class="lede">Each incoming lot is scanned on the lab's own instrument. PureProof seals the scan and runs four AI checks; a person signs every decision. Open a lot to see why it was flagged.</p>
+  <div class="stats">
+    <div class="stat"><b class="num">${today.length}</b><span>scanned today</span></div>
+    <div class="stat" style="border-color:var(--ok)"><b class="num">${cnt('ready')}</b><span>ready to sign</span></div>
+    <div class="stat" style="border-color:var(--red)"><b class="num">${cnt('flag','review')}</b><span>flagged by AI</span></div>
+    <div class="stat" style="border-color:var(--tur)"><b class="num">${cnt('held')}</b><span>waiting for the lab</span></div>
+    <div class="stat"><b class="num">${Object.keys(S.certs).length}</b><span>certificates issued</span></div>
+  </div>
+  <div class="filters" role="group" aria-label="Filter lots">${Object.entries(F).map(([k,[n]])=>`<button type="button" data-f="${k}" class="${UI.filter===k?'on':''}">${n} (${S.lots.filter(F[k][1]).length})</button>`).join('')}
+    <a class="btn" href="#new" style="margin-left:auto">New scan</a></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Lot</th><th>Product</th><th>Supplier</th><th>Scanned</th><th>AI result</th><th>Status</th></tr></thead><tbody>
+  ${rows.map(l=>`<tr class="go" data-lot="${esc(l.id)}" tabindex="0"><td><b class="num">${esc(l.id)}</b></td><td>${PRODUCTS[l.product].name}</td><td>${esc(l.supplier)}</td><td class="num">${when(l.at)}</td><td>${esc(aiShort(l))}</td><td>${chip(l.status)}</td></tr>`).join('')||'<tr><td colspan="6" class="note">No lots here.</td></tr>'}
+  </tbody></table></div>`;
+}
+
+function passport(l){
+  const c=l.cert&&S.certs[l.cert],last=c&&c.rescans[c.rescans.length-1];
+  const st=[
+    ['Sealed','ok',hm(l.at)],
+    ['AI checked',l.flaggedByAI?'no':'ok',l.flaggedByAI?'Flagged':'Passed'],
+    ['Signed',l.decision?(l.decision.kind==='hold'||l.decision.kind==='fresh'?'mid':'ok'):'',l.decision?{approve:'Approved',override:'Override',hold:'Held',fresh:'Re-scan asked'}[l.decision.kind]:'Waiting'],
+    ['Certified',c?'ok':l.status==='rejected'?'no':'',c?'Level '+c.level:l.status==='rejected'?'Rejected':'Not yet'],
+    ['Re-scanned',last?(last.match?'ok':'no'):'',last?(last.match?'Matched':'Mismatch'):'On arrival'],
+    ['Lab',l.lab?(l.lab.result==='pure'?'ok':'no'):l.status==='held'?'mid':'',l.lab?(l.lab.result==='pure'?'Pure':'Adulterated'):l.status==='held'?'Sample sent':'If flagged']];
+  return `<div class="pass" aria-label="Lot passport">${st.map(([n,cl,t])=>`<div class="stamp ${cl}"><b>${n}</b>${esc(t)}</div>`).join('')}</div>`;
+}
+function vLot(id){
+  const l=lot(id);if(!l)return `<h1>Lot not found</h1><p class="lede">No lot called ${esc(id)} exists on this device. <a href="#lots">Back to lots</a></p>`;
+  const P=PRODUCTS[l.product],r=results(l),src=l.copyOf&&lot(l.copyOf);
+  const evc=(n,x)=>`<div class="ev ${x.st}"><div class="h"><b>${n}</b><span class="chip ${x.st==='bad'?'c-no':x.st==='mid'?'c-mid':'c-ok'}">${x.chip}</span></div><p>${esc(x.text)}</p></div>`;
+  const ins=S.instruments.find(i=>i.id===l.instr),ref=ins&&ins.refs.filter(x=>x.at<=l.at).pop();
+  return `${UI.flash?`<div class="flash ${UI.flash.no?'no':''}">${esc(UI.flash.t)}</div>`:''}
+  <h1>Lot ${esc(l.id)} · ${P.name}</h1>
+  <p class="lede">${esc(l.supplier)} · ${esc(l.instr)}, ${P.tech} · scanned ${when(l.at)}. Supplier's claim: "${esc(l.claim)}".</p>
+  ${passport(l)}
+  <div class="g2">
+    <div class="card"><h2>${src?`This scan over lot ${esc(src.id)}'s scan`:`Spectrum against genuine ${P.noun}`}</h2>
+      <div class="fig"><svg id="spec" role="img" aria-label="Spectrum of lot ${esc(l.id)}"></svg></div>
+      <div class="legend">${src?`<span><i style="background:var(--ink)"></i>Lot ${esc(src.id)}, ${when(src.at)}</span><span><i style="background:var(--tur)"></i>Lot ${esc(l.id)}, this scan</span>`
+        :`<span><i style="background:var(--range)"></i>Genuine ${P.noun} range</span><span><i style="background:${l.flaggedByAI?'var(--red)':'var(--ok)'}"></i>This scan</span>${l.flaggedByAI?'<span><i style="background:var(--turwash);border:1px solid var(--tur)"></i>Region that drove the flag</span>':''}`}</div>
+      <p class="note">Illustration. In the build, the highlighted region comes from the model's band importance scores, so a person can check its reasoning.</p>
+    </div>
+    <div>${evc('Adulteration',r.adult)}${evc('Unknown fraud',r.unknown)}${evc('Real scan',r.real)}${evc('Claim match',r.claim)}</div>
+  </div>
+  <div class="g2e mt">
+    <div class="card" id="decide">${decisionPanel(l,r)}</div>
+    <div class="card"><h2>Seal</h2><div class="kv">
+      <span>Instrument</span><span>${esc(l.instr)}, QC lab</span>
+      <span>Captured</span><span class="num">${day(l.at)}, ${hm(l.at)}</span>
+      <span>Fingerprint</span><span class="mono">${esc(l.hash)}</span>
+      <span>Method</span><span>${esc(l.alg)} of the scan file, computed at capture</span>
+      <span>Instrument health</span><span>${ref?`Reference scan ${when(ref.at)}: ${health(ref.drift)[0].toLowerCase()}`:'No reference scan yet'}</span></div>
+      <h2 class="mt">History</h2><ul class="log">${l.events.slice().reverse().map(e=>`<li><time>${when(e.at)}</time><span>${esc(e.text)}</span></li>`).join('')}</ul>
+    </div>
+  </div>`;
+}
+function decisionPanel(l,r){
+  if(l.status==='certified'){const c=S.certs[l.cert];return `<h2>Certified</h2><p>Certificate <b class="num">${esc(c.id)}</b> · trust level <b>${LEVEL[c.level]}</b>.</p><div class="acts"><a class="btn" href="#cert-${esc(c.id)}">View certificate</a><button type="button" class="btn sec" data-arr="${esc(c.id)}">Re-scan on arrival</button></div>`}
+  if(l.status==='rejected')return `<h2>Rejected</h2><p>Lab report <b>${esc(l.lab.report)}</b> found the lot adulterated${l.lab.pct?` (${esc(l.lab.pct)}%)`:''}. The lot is not certified. The result is on the supplier's scorecard and becomes a new training label.</p><div class="acts"><a class="btn sec" href="#suppliers">See the supplier's record</a></div>`;
+  if(l.status==='void')return `<h2>Fresh scan requested</h2><p>This scan can't be used for a certificate. Scan a new sample from the lot in front of the QA officer.</p><div class="acts"><a class="btn" href="#new" data-again="${esc(l.id)}">Scan a fresh sample</a></div>`;
+  if(l.status==='held')return `<h2>Attach the lab report</h2><p class="note">The lot stays in quarantine. When the accredited lab's report comes back, record it here. The lab report stays the legal document.</p>
+    <form id="labForm" novalidate><label class="field"><span>Lab report number</span><input type="text" id="labNo" placeholder="For example BSTI-2026-1204" autocomplete="off"></label>
+    <fieldset><legend>Lab result</legend><label class="opt"><input type="radio" name="lr" value="pure" checked><span><b>Pure</b><small>Issue a certificate at Lab-confirmed.</small></span></label>
+    <label class="opt"><input type="radio" name="lr" value="adulterated"><span><b>Adulterated</b><small>Reject the lot and add it to the supplier's record.</small></span></label></fieldset>
+    <label class="field"><span>Adulterant level found, % (if any)</span><input type="number" id="labPct" min="0" max="100" step="0.5" inputmode="decimal"></label>
+    <label class="field"><span>Recorded by</span><input type="text" id="labBy" value="QA officer, Dhaka plant"></label>
+    <div class="err" id="labErr" hidden>Enter the lab report number.</div><div class="acts"><button class="btn" type="submit">Save the lab result</button></div></form>`;
+  const opts=r.copy?[['fresh','Request a fresh scan','Recommended. A copied scan can never support a certificate.'],['hold','Hold and send one sample to the lab','The lot stays in quarantine until the report arrives.'],['override','Override and certify','Needs a written reason, shown on the certificate and verify page.']]
+    :l.flaggedByAI?[['hold','Hold and send one sample to the lab','Recommended. The lot stays in quarantine until the report arrives.'],['override','Override the AI flag and certify','Needs a written reason, shown on the certificate and verify page.']]
+    :[['approve','Approve and issue a certificate','All four checks passed.'],['hold','Hold and send one sample to the lab','Use this if something else looks wrong.']];
+  return `<h2>Sign-off</h2><p class="note">The AI never decides alone. Overriding an AI flag needs a written reason, and anyone checking the certificate will see it.</p>
+  <form id="soForm" novalidate><fieldset><legend>Decision</legend>${opts.map((o,i)=>`<label class="opt"><input type="radio" name="d" value="${o[0]}"${i?'':' checked'}><span><b>${o[1]}</b><small>${o[2]}</small></span></label>`).join('')}</fieldset>
+  <label class="field"><span>Reason</span><textarea id="reason" placeholder="Required for an override. For example: lab report BSTI-2026-1182 confirms the lot is pure"></textarea></label>
+  <label class="field"><span>Signed by</span><input type="text" id="signer" value="QA officer, Dhaka plant"></label>
+  <div class="err" id="soErr" hidden></div><div class="acts"><button class="btn" type="submit">Sign</button><a class="btn sec" href="#lots">Back to lots</a></div></form>`;
+}
+
+function vNew(){
+  const p=UI.newProduct,P=PRODUCTS[p],samples=Object.entries(SAMPLES).filter(([,s])=>s.p===p);
+  const hasSrc=!!srcFor(p,'');
+  if(SAMPLES[UI.newSample].p!==p)UI.newSample=samples[0][0];
+  return `<h1>New scan</h1><p class="lede">In the build, the scan file arrives from the instrument and is sealed the moment it is created. In this mockup, pick a sample from the demo library to stand in for the instrument.</p>
+  <div class="g2e"><form class="card" id="newForm" novalidate>
+    <fieldset><legend>Product</legend>${Object.entries(PRODUCTS).map(([k,x])=>`<label class="opt"><input type="radio" name="np" value="${k}"${k===p?' checked':''}><span><b>${x.name}</b><small>${x.tech}</small></span></label>`).join('')}</fieldset>
+    <label class="field"><span>Supplier</span><select id="nSup">${supplierNames().map(s=>`<option>${esc(s)}</option>`).join('')}<option value="__new">Add a new supplier…</option></select></label>
+    <label class="field" id="nSupNewW" hidden><span>New supplier name</span><input type="text" id="nSupNew" placeholder="For example Trader 21, Pabna" autocomplete="off"></label>
+    <label class="field"><span>Instrument</span><select id="nIns">${P.instr.map(i=>`<option>${i}</option>`).join('')}</select></label>
+    <label class="field"><span>Claim on the supplier's paperwork</span><input type="text" id="nClaim" value="${esc(P.claim)}"></label>
+    <label class="field"><span>Demo sample (stands in for the instrument)</span><select id="nSample">${samples.map(([k,s])=>`<option value="${k}"${k===UI.newSample?' selected':''}${s.kind==='copy'&&!hasSrc?' disabled':''}>${esc(s.label)}</option>`).join('')}</select></label>
+    <div class="err" id="newErr" hidden>Enter the new supplier's name.</div>
+    <div class="acts"><button class="btn" type="submit" id="nGo">Seal and run the AI checks</button></div>
+  </form>
+  <div class="card"><h2 id="nTitle">Preview of the scan</h2><div class="fig"><svg id="nSpec" role="img" aria-label="Preview of the selected sample's spectrum"></svg></div>
+    <ol class="steps" id="nSteps">${['Fingerprint the scan file','Adulteration check','Unknown-fraud check','Real-scan (copy) check','Claim match'].map(t=>`<li>${t}</li>`).join('')}</ol></div></div>`;
+}
+
+function certCard(c){
+  return `<div class="cert"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start">
+    <div><h2 style="margin:0">Verified scan certificate</h2><div class="note">PureProof ID <b class="num">${esc(c.id)}</b></div></div>${verdict(c)[2]}</div>
+    <div class="rows mt">${FIELDS.slice(1).map(([k,n])=>`<div><span>${n}</span><span>${esc(c[k])}</span></div>`).join('')}
+    <div><span>Trust level</span><span><b>${LEVEL[c.level]}</b></span></div>${c.notes.map(n=>`<div><span>Note</span><span>${esc(n)}</span></div>`).join('')}</div>
+    <div class="qrrow"><div class="qr" id="qr" aria-label="QR code that opens the verify page for this certificate"></div>
+    <div class="note" style="flex:1">Scan the QR code, or enter the ID on the verify page. Fingerprint <span class="mono">${esc(c.fp.slice(0,16))}</span>: change any word and the certificate fails verification.</div></div></div>`;
+}
+function vCert(id){
+  const c=S.certs[id];if(!c)return `<h1>Certificate not found</h1><p class="lede"><a href="#verify">Go to the verify page</a></p>`;
+  return `<h1>Certificate for lot ${esc(c.lot)}</h1><p class="lede">The certificate travels with the lot on shipping papers and cartons. Anyone can scan the QR code to check it, and the trust level rises as others check the check.</p>
+  <div class="g2"><div>${certCard(c)}</div><div class="card"><h2>Trust level</h2>${ladder(c.level)}
+    <p class="note">Self-checked: the seller's own scan. Re-scan matched: an independent buyer or inspector re-scanned the product and it agreed. Lab-confirmed: an accredited lab tested it.</p>
+    <div class="acts"><button type="button" class="btn" id="copyCert">Copy certificate text</button><a class="btn sec" href="#verify-${esc(c.id)}">Open the verify page</a><button type="button" class="btn sec" data-arr="${esc(c.id)}">Re-scan on arrival</button></div><p class="note" id="copyMsg"></p></div></div>`;
+}
+const ladder=lv=>`<div class="ladder">${[1,2,3].map(i=>`<div class="${lv>=i?'on':''}"><b>${i} · ${LEVEL[i]}</b>${['Seller\'s own scan','Independent re-scan agreed','Accredited lab test'][i-1]}</div>`).join('')}</div>`;
+function verdict(c){const bad=c.rescans.some(x=>!x.match),notes=c.overrides!=='None'||bad;
+  return bad?['mid','Verified with notes','<span class="chip c-no">Arrival mismatch</span>']:notes?['mid','Verified with notes','<span class="chip c-mid">Verified with notes</span>']:['ok','Verified','<span class="chip c-ok">Verified</span>']}
+
+function vVerify(id){
+  const ids=Object.keys(S.certs),pick=k=>S.certs[ids.find(i=>{const c=S.certs[i];return k(c)})];
+  const good=pick(c=>c.level>=2&&!c.rescans.some(x=>!x.match)&&c.overrides==='None'),note=pick(c=>c.overrides!=='None'||c.rescans.some(x=>!x.match));
+  return `<h1>Verify a certificate</h1><p class="lede">For buyers, supershops and food inspectors. No account needed. Check an ID, or paste a certificate's text to see whether anyone changed it.</p>
+  <div class="g2e"><form class="card" id="vForm"><label class="field"><span>Certificate ID, as printed under the QR code</span><input type="text" id="vId" value="${esc(id||'')}" placeholder="PP-T0411-…" autocomplete="off"></label>
+    <div class="acts" style="margin-top:0"><button class="btn" type="submit">Verify</button></div>
+    <p class="note">Try: ${[good,note].filter(Boolean).map(c=>`<a href="#verify-${esc(c.id)}">${esc(c.id)}</a>`).join(' · ')} · <a href="#verify-PP-X0000-0000">an unknown ID</a></p></form>
+  <form class="card" id="tForm"><label class="field"><span>Or paste the printed certificate text</span><textarea id="tText" placeholder="PureProof certificate&#10;Certificate ID: …"></textarea></label>
+    <div class="acts" style="margin-top:0"><button class="btn" type="submit">Check the text</button><button type="button" class="btn sec" id="tEdit">Try an edited copy</button></div></form></div>
+  <div class="mt" id="vOut">${id?verifyId(id):''}</div>`;
+}
+function verifyId(id){
+  const c=S.certs[id.trim().toUpperCase()];
+  if(!c)return `<div class="state no"><b>Not found</b><span>No certificate with the ID ${esc(id)} exists.</span></div><p class="note">Check the ID under the QR code. If it is right, the certificate may be fake.</p>`;
+  const [cl,t]=verdict(c);
+  return `<div class="state ${cl}"><b>${t}</b><span class="num">${esc(c.id)}</span></div><div class="g2"><div>${certCard(c).replace('id="qr"','id="qr2"')}</div>
+  <div class="card"><h2>What was checked</h2><ul><li>Certificate record found; fingerprint ${esc(c.fp.slice(0,16))} matches its fields</li><li>The scan behind it was sealed at capture (${esc(lot(c.lot).alg)})</li><li>${lot(c.lot).copyOf?'The scan was flagged as a copy and overridden':'The scan is not a copy of an earlier sealed scan'}</li>
+  ${c.rescans.map(x=>`<li>Arrival re-scan ${when(x.at)} by ${esc(x.by)}: <b>${x.match?'matched':'did not match'}</b></li>`).join('')}</ul>${ladder(c.level)}</div></div>`;
+}
+async function verifyText(t){
+  const get=k=>{const m=t.match(new RegExp('^'+k+':\\s*(.*)$','mi'));return m?m[1].trim():null};
+  const id=(get('Certificate ID')||'').toUpperCase(),c=S.certs[id];
+  if(!id)return `<div class="state no"><b>Not verifiable</b><span>No certificate ID found in the text.</span></div>`;
+  if(!c)return verifyId(id);
+  const f={};FIELDS.forEach(([k,n])=>{f[k]=get(n)});f.id=id;
+  const diff=FIELDS.filter(([k])=>f[k]!==c[k]),fp=(await sha(canon(f))).h;
+  if(!diff.length&&fp===c.fp)return verifyId(id);
+  return `<div class="state no"><b>Not verifiable</b><span>The text was changed after it was signed.</span></div><div class="card"><p>Fingerprint of the pasted text: <span class="mono">${esc(fp.slice(0,16))}</span>. Signed record: <span class="mono">${esc(c.fp.slice(0,16))}</span>.</p>
+  <ul>${diff.map(([k,n])=>`<li><b>${n}</b>: the copy says "${esc(f[k]??'(missing)')}"; the signed record says "${esc(c[k])}"</li>`).join('')}</ul><p class="note">Treat this document as untrusted and ask the supplier for the original.</p></div>`;
+}
+
+function vArrivals(){
+  const certs=Object.values(S.certs).sort((a,b)=>b.issued-a.issued);
+  if(!certs.length)return `<h1>Re-scan on arrival</h1><p class="lede">No certificates yet. Approve a lot first.</p>`;
+  if(!UI.arrCert||!S.certs[UI.arrCert])UI.arrCert=certs[0].id;
+  const all=certs.flatMap(c=>c.rescans.map((x,i)=>({c,x,i}))).sort((a,b)=>b.x.at-a.x.at);
+  return `<h1>Re-scan on arrival</h1><p class="lede">A supershop or inspector re-scans one pack when the lot arrives. PureProof checks that the product that arrived is the product that was certified, so a swapped or diluted batch fails.</p>
+  <div class="g2e"><form class="card" id="aForm"><label class="field"><span>Certificate on the delivery</span><select id="aCert">${certs.map(c=>`<option value="${esc(c.id)}"${c.id===UI.arrCert?' selected':''}>${esc(c.id)} · ${esc(c.product)}</option>`).join('')}</select></label>
+    <fieldset><legend>What arrived (demo)</legend>${Object.entries(ARR_LABEL).map(([k,t],i)=>`<label class="opt"><input type="radio" name="aw" value="${k}"${i?'':' checked'}><span><b>${t}</b></span></label>`).join('')}</fieldset>
+    <label class="field"><span>Re-scanned by</span><input type="text" id="aBy" value="Warehouse QA, supershop"></label>
+    <div class="acts"><button class="btn" type="submit">Seal the arrival scan and compare</button></div></form>
+  <div id="aOut">${UI.lastRescan&&S.certs[UI.lastRescan.c]?rescanOut(S.certs[UI.lastRescan.c],UI.lastRescan.i):'<div class="card"><h2>Result</h2><p class="note">The comparison appears here: the arrival scan against the certified scan and the normal variation within one batch.</p></div>'}</div></div>
+  <h2 class="mt">Recent arrival re-scans</h2><div class="scroll"><table class="stack"><thead><tr><th>When</th><th>Certificate</th><th>By</th><th>Result</th><th>Trust level now</th></tr></thead><tbody>
+  ${all.map(({c,x})=>`<tr><td class="num">${when(x.at)}</td><td><a href="#cert-${esc(c.id)}">${esc(c.id)}</a></td><td>${esc(x.by)}</td><td>${x.match?'<span class="chip c-ok">Matched</span>':'<span class="chip c-no">Did not match</span>'}</td><td>${LEVEL[c.level]}</td></tr>`).join('')||'<tr><td colspan="5" class="note">No re-scans yet.</td></tr>'}</tbody></table></div>`;
+}
+function rescanOut(c,i){
+  const x=c.rescans[i],l=lot(c.lot);
+  return `<div class="state ${x.match?'ok':'no'}"><b>${x.match?'Re-scan matched':'Doesn\'t match'}</b><span>${x.match?'Trust level: '+LEVEL[c.level]:'This isn\'t the certified batch'}</span></div>
+  <div class="card"><div class="fig" style="min-height:240px"><svg id="aSpec" role="img" aria-label="Arrival scan against the certified scan"></svg></div>
+  <div class="legend"><span><i style="background:var(--range)"></i>Normal variation within one batch</span><span><i style="background:var(--ink)"></i>Certified scan</span><span><i style="background:${x.match?'var(--ok)':'var(--red)'}"></i>Arrival scan</span></div>
+  <div class="ev ${x.match?'good':'bad'} mt"><div class="h"><b>Same product?</b><span class="chip ${x.match?'c-ok':'c-no'}">${x.ratio}× the batch limit</span></div><p>${x.match?'The arrival scan sits inside the normal variation for this batch.':'The arrival scan falls outside the normal variation for the certified batch.'}</p></div>
+  <div class="ev ${x.match?'good':'bad'}"><div class="h"><b>AI result agrees?</b><span class="chip ${x.match?'c-ok':'c-no'}">${x.match?'Yes':'No'}</span></div><p>Arrival: ${esc(x.ai)}. Certificate: ${esc(c.ai.split(';')[0])}.</p></div>
+  ${x.match?'':'<div class="ev mid"><div class="h"><b>What happens</b><span class="chip c-mid">Hold</span></div><p>Delivery held, one sample sent to the lab, the supplier notified, and the mismatch added to the supplier\'s scorecard and the verify page.</p></div>'}
+  <p class="note">Illustration. In the build, the batch limit comes from real repeat and same-batch measurements in public datasets.</p></div>`;
+}
+function drawRescan(c,i){
+  const x=c.rescans[i],l=lot(c.lot),s=SAMPLES[l.eff],svg=document.getElementById('aSpec');if(!svg)return;
+  const cf=specFn(l.product,s.kind,s.pct,l.seed),af=x.match?specFn(l.product,s.kind,s.pct,x.seed,1.6):specFn(l.product,x.kind,x.pct,x.seed);
+  spec(svg,l.product,[{f:cf,c:'var(--ink)',w:2.2},{f:af,c:x.match?'var(--ok)':'var(--red)',w:2,dash:'6 3'}],{f:cf,d:.022},x.match?null:REGION[x.kind]);
+}
+
+function supplierStats(){
+  const m={};const g=n=>m[n]||(m[n]={name:n,lots:0,held:0,lab:0,copies:0,mis:0,open:0});
+  S.suppliers.forEach(g);
+  S.lots.forEach(l=>{const s=g(l.supplier);s.lots++;if(l.flaggedByAI)s.held++;if(l.lab&&l.lab.result==='adulterated')s.lab++;if(l.copyOf)s.copies++;if(l.flaggedByAI&&!l.copyOf&&!l.lab)s.open++});
+  Object.values(S.certs).forEach(c=>{const l=lot(c.lot);if(l)g(l.supplier).mis+=c.rescans.filter(x=>!x.match).length});
+  return Object.values(m).map(s=>{const prob=s.lab+s.mis+s.copies+0.5*s.open;s.prob=prob;s.risk=(prob+1)/(s.lots+4);
+    s.plan=s.risk<0.12?['Light: 2 samples per lot','c-ok']:s.risk<0.22?['Standard: 3 per lot','c-ok']:s.risk<0.35?['Close: 4 per lot, fresh scan in person','c-mid']:['Tight: 6 per lot, 1 lot in 5 to the lab','c-no'];return s}).sort((a,b)=>b.risk-a.risk);
+}
+function vSuppliers(){
+  const st=supplierStats(),top=st[0];
+  return `<h1>${top&&top.risk>=0.35?`${esc(top.name)} is now on the tightest sampling plan`:'Supplier scorecards'}</h1>
+  <p class="lede">Every scan, lab result and arrival re-scan updates each trader's record. Traders with a clean record are sampled lightly; traders who fail are sampled more and sent to the lab more often.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Supplier</th><th>Lots</th><th>Flagged by AI</th><th>Lab-confirmed adulterated</th><th>Copied scans</th><th>Arrival mismatches</th><th>Risk</th><th>Sampling plan now</th></tr></thead><tbody>
+  ${st.map(s=>`<tr><td><b>${esc(s.name)}</b></td><td class="num">${s.lots}</td><td class="num">${s.held}</td><td class="num">${s.lab}</td><td class="num">${s.copies}</td><td class="num">${s.mis}</td><td><div class="num">${Math.round(s.risk*100)}%</div><div class="meter" style="width:90px"><i style="width:${Math.min(100,s.risk*200)}%;background:${s.risk>=0.35?'var(--red)':s.risk>=0.22?'var(--tur)':'var(--ok)'}"></i></div></td><td><span class="chip wrap ${s.plan[1]}">${s.plan[0]}</span></td></tr>`).join('')}</tbody></table></div>
+  <div class="g3 mt"><div class="card"><h2>How risk is counted</h2><p>Risk = (problems + 1) ÷ (lots + 4). A problem is a lab-confirmed adulteration, a copied scan or an arrival mismatch; an AI flag still waiting for a lab result, or overridden without one, counts half. A flag the lab cleared counts nothing. New suppliers start near 25%, so one clean lot doesn't earn a light plan.</p></div>
+  <div class="card"><h2>Plans</h2><p>Below 12%: light. 12–22%: standard. 22–35%: close, with a fresh scan in person. 35% and above: tight, and one lot in five goes to the lab.</p></div>
+  <div class="card"><h2>Who sees it</h2><p>Private to your company. Shared only as anonymised industry benchmarks, and only with consent.</p></div></div>`;
+}
+
+function health(d){return d>=100?['Failed: recalibrate','c-no','f']:d>=60?['Watch: drift rising','c-mid','w']:['Passed','c-ok','']}
+const FL={fedavg:r=>0.70+0.205*(1-Math.exp(-r/5.5)),fedprox:r=>0.71+0.222*(1-Math.exp(-r/4.2)),alone:r=>0.66+0.08*(1-Math.exp(-r/4)),pooled:()=>0.94};
+const LABS=[['Lab A','Mostly sugar in milk'],['Lab B','Mostly flour in milk'],['Lab C','Liquid milk only'],['Lab D','Milk powder only'],['Lab E','Small lab, few scans']];
+function vLabs(){
+  const labels={turmeric:0,honey:0};S.lots.forEach(l=>{if(l.lab)labels[l.product]++});
+  const r=UI.flRound,f=FL[UI.flAlgo];
+  return `<h1>Labs and models</h1><p class="lede">Labs improve one shared model without sharing scans, every lab result becomes a new label, and each instrument proves it hasn't drifted before it is trusted.</p>
+  <h2>Federated learning across five labs</h2>
+  <div class="labs">${LABS.map(([n,d])=>`<div class="lab"><b>${n}</b>${d}<div class="note flr">Round ${r}: update sent</div></div>`).join('')}</div>
+  <div class="g2"><div class="card"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between"><h2 style="margin:0" id="flHead">Federated ${UI.flAlgo==='fedprox'?'(FedProx)':'(FedAvg)'} at round ${r}: ${(f(r)*100).toFixed(1)}%, against ${(FL.pooled()*100).toFixed(1)}% with all data pooled</h2>
+    <div class="seg" role="group" aria-label="Aggregation"><button type="button" data-algo="fedavg" class="${UI.flAlgo==='fedavg'?'on':''}">FedAvg</button><button type="button" data-algo="fedprox" class="${UI.flAlgo==='fedprox'?'on':''}">FedProx</button></div></div>
+    <div class="fig mt" style="min-height:280px"><svg id="flSvg" role="img" aria-label="Accuracy by training round"></svg></div>
+    <div class="legend"><span><i style="background:var(--ink)"></i>All labs, federated</span><span><i style="background:var(--mut)"></i>Pooled data (upper bound)</span><span><i style="background:var(--tur)"></i>Lab E alone</span></div>
+    <div class="acts"><button type="button" class="btn" id="flPlay">Replay 20 rounds</button></div>
+    <p class="note">Illustration of the dashboard. In the build, these curves come from Flower runs on the public milk NIR dataset (8-band sensor, about 20,000 rows) split unevenly across five simulated labs.</p></div>
+  <div class="card"><h2>How it works</h2><p>Each round, every lab trains the shared model on its own scans and sends back only the updated weights. The server averages them: FedAvg weights labs by data size; FedProx adds a pull toward the shared model, which helps when labs' data differ a lot, as here.</p><p>We compare three results: each lab alone, all labs federated, and all data pooled. The aim is for federated to come close to pooled, with no lab sharing a scan.</p></div></div>
+  <h2 class="mt">Learning from lab results</h2>
+  <div class="g2e">${Object.entries(S.models).map(([p,m])=>`<div class="card"><h3>${PRODUCTS[p].name} model ${m.inUse} in use</h3><p>${labels[p]} lab-confirmed label${labels[p]===1?'':'s'} since release. Retraining starts at 10; ${m.next} ships only if it beats ${m.inUse} on held-out samples.</p><div class="meter"><i style="width:${Math.min(100,labels[p]*10)}%"></i></div></div>`).join('')}</div>
+  <h2 class="mt">Instrument health</h2><p class="note">Each morning a reference sample is scanned on every instrument. Drift is shown as a share of the alarm limit; an instrument is flagged before it causes false alarms.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Instrument</th><th>Product</th><th>Last 7 reference scans</th><th>Latest</th><th>Status</th><th></th></tr></thead><tbody>
+  ${S.instruments.map(i=>{const last=i.refs[i.refs.length-1],h=health(last.drift);return `<tr><td><b>${i.id}</b></td><td>${PRODUCTS[i.product].name}</td><td><div class="spark">${i.refs.slice(-7).map(x=>`<i class="${health(x.drift)[2]}" style="height:${Math.max(6,Math.min(100,x.drift))}%" title="${x.drift}%"></i>`).join('')}</div></td><td class="num">${last.drift}% · ${when(last.at)}</td><td><span class="chip ${h[1]}">${h[0]}</span></td><td><button type="button" class="btn sec" data-ref="${i.id}">${last.drift>=60?'Recalibrate':'Run reference scan'}</button></td></tr>`}).join('')}</tbody></table></div>`;
+}
+function drawFL(){
+  const svg=document.getElementById('flSvg');if(!svg)return;
+  chart(svg,()=>{const W=svg.clientWidth||600,H=svg.clientHeight||280,m={l:44,r:16,t:14,b:36},R=UI.flRound,f=FL[UI.flAlgo];
+    const X=r=>m.l+(r-1)/19*(W-m.l-m.r),Y=a=>H-m.b-(a-0.6)/0.4*(H-m.t-m.b);
+    const line=(fn,c,w,dash,n)=>{let d='';for(let r=1;r<=n;r++)d+=(r>1?'L':'M')+X(r).toFixed(1)+','+Y(fn(r)).toFixed(1);return n?`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}"${dash?` stroke-dasharray="${dash}"`:''}/>`:''};
+    let s='';[0.6,0.7,0.8,0.9,1].forEach(a=>{s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(a)}" y2="${Y(a)}" stroke="var(--line)"/><text x="${m.l-6}" y="${Y(a)+4}" text-anchor="end">${a*100}%</text>`});
+    [1,5,10,15,20].forEach(r=>{s+=`<text x="${X(r)}" y="${H-m.b+17}" text-anchor="middle">${r}</text>`});s+=`<text x="${W/2}" y="${H-4}" text-anchor="middle">Training round</text>`;
+    s+=line(FL.pooled,'var(--mut)',2,'6 4',20)+line(f,'var(--ink)',3,null,R)+line(FL.alone,'var(--tur)',2.2,null,R);svg.innerHTML=s});
+}
+
+/* ---------- router and events ---------- */
+function route(){
+  const h=decodeURIComponent((location.hash||'#lots').slice(1));let v=h,arg=null;
+  for(const p of ['lot-','cert-','verify-'])if(h.startsWith(p)){v=p.slice(0,-1);arg=h.slice(p.length)}
+  const V={lots:vLots,new:vNew,lot:()=>vLot(arg),cert:()=>vCert(arg),verify:()=>vVerify(arg),arrivals:vArrivals,suppliers:vSuppliers,labs:vLabs};
+  if(!V[v])v='lots';
+  app.innerHTML=V[v]();UI.flash=null;
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v||(v==='lot'&&a.dataset.v==='lots')||(v==='cert'&&a.dataset.v==='verify')));
+  bind(v,arg);
+}
+function qr(el,id){if(!el)return;try{const q=qrcode(0,'M');q.addData(verifyUrl(id));q.make();el.innerHTML=q.createSvgTag(4,0)}catch(e){el.innerHTML='<span class="note">QR code needs the internet to load.</span>'}}
+function bind(v,arg){
+  app.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{UI.filter=b.dataset.f;route()});
+  app.querySelectorAll('tr[data-lot]').forEach(tr=>{const go=()=>{location.hash='lot-'+tr.dataset.lot};tr.onclick=go;tr.onkeydown=e=>{if(e.key==='Enter')go()}});
+  app.querySelectorAll('[data-arr]').forEach(b=>b.onclick=()=>{UI.arrCert=b.dataset.arr;location.hash='arrivals'});
+  if(v==='lot'){
+    const l=lot(arg);if(!l)return;const s=SAMPLES[l.eff],P=PRODUCTS[l.product],src=l.copyOf&&lot(l.copyOf);
+    const f=specFn(l.product,s.kind,s.pct,l.seed);
+    if(src)spec(document.getElementById('spec'),l.product,[{f,c:'var(--ink)',w:3.2},{f:w=>f(w)+0.0008,c:'var(--tur)',w:1.6,dash:'6 3'}]);
+    else spec(document.getElementById('spec'),l.product,[{f,c:l.flaggedByAI?'var(--red)':'var(--ok)',w:2}],{f:BASE[l.product],d:l.product==='honey'?.035:.03},l.flaggedByAI?REGION[s.kind]:null);
+    const so=document.getElementById('soForm');
+    if(so)so.onsubmit=async e=>{e.preventDefault();const d=so.querySelector('input[name=d]:checked').value,reason=document.getElementById('reason').value.trim(),by=document.getElementById('signer').value.trim(),err=document.getElementById('soErr');
+      if(!by){err.textContent='Enter who is signing.';err.hidden=false;return}
+      if(d==='override'&&reason.length<10){err.textContent='Write a reason of at least a few words before overriding the AI.';err.hidden=false;return}
+      UI.flash={t:await decide(l,d,reason,by,Date.now())};save();route()};
+    const lf=document.getElementById('labForm');
+    if(lf)lf.onsubmit=async e=>{e.preventDefault();const no=document.getElementById('labNo').value.trim(),res=lf.querySelector('input[name=lr]:checked').value,pct=document.getElementById('labPct').value,by=document.getElementById('labBy').value.trim()||'QA officer';
+      if(!no){document.getElementById('labErr').hidden=false;return}
+      UI.flash={t:await labReport(l,no,res,pct,by,Date.now()),no:res!=='pure'};save();route()};
+    app.querySelectorAll('[data-again]').forEach(a=>a.onclick=()=>{UI.newProduct=l.product;UI.newSample=l.product==='turmeric'?'t-pure':'h-pure';UI.again={supplier:l.supplier,claim:l.claim}});
+  }
+  if(v==='new'){
+    const sel=document.getElementById('nSample'),sup=document.getElementById('nSup'),title=document.getElementById('nTitle');
+    if(UI.again){sup.value=UI.again.supplier;document.getElementById('nClaim').value=UI.again.claim;UI.again=null}
+    const prev=()=>{UI.newSample=sel.value;const s=SAMPLES[sel.value],p=UI.newProduct;let k=s.kind,pc=s.pct,sd=1.3;
+      if(k==='copy'){const src=srcFor(p,sup.value);const e=SAMPLES[src.eff];k=e.kind;pc=e.pct;sd=src.seed}
+      title.textContent='Preview: '+s.label.toLowerCase();
+      spec(document.getElementById('nSpec'),p,[{f:specFn(p,k,pc,sd),c:'var(--ink)',w:2}],{f:BASE[p],d:p==='honey'?.035:.03})};
+    prev();sel.onchange=prev;
+    app.querySelectorAll('input[name=np]').forEach(r=>r.onchange=()=>{UI.newProduct=r.value;route()});
+    sup.onchange=()=>{document.getElementById('nSupNewW').hidden=sup.value!=='__new';prev()};
+    document.getElementById('newForm').onsubmit=async e=>{e.preventDefault();
+      let supplier=sup.value;if(supplier==='__new'){supplier=document.getElementById('nSupNew').value.trim();if(!supplier){document.getElementById('newErr').hidden=false;return}if(!S.suppliers.includes(supplier))S.suppliers.push(supplier)}
+      document.getElementById('nGo').disabled=true;const li=[...document.querySelectorAll('#nSteps li')];
+      for(const x of li){await wait(320);x.classList.add('done')}
+      const l=await scan({product:UI.newProduct,supplier,instr:document.getElementById('nIns').value,claim:document.getElementById('nClaim').value.trim(),sample:sel.value,at:Date.now()});
+      save();UI.flash={t:`Scan sealed and checked: ${aiShort(l)}.`,no:l.flaggedByAI};location.hash='lot-'+l.id};
+  }
+  if(v==='cert'){const c=S.certs[arg];if(!c)return;qr(document.getElementById('qr'),c.id);
+    document.getElementById('copyCert').onclick=async()=>{const m=document.getElementById('copyMsg');try{await navigator.clipboard.writeText(certText(c));m.textContent='Copied. Paste it on the verify page to check it, or edit a word first to see it fail.'}catch(e){m.textContent='Copy was blocked here. The text is: '+certText(c)}}}
+  if(v==='verify'){
+    if(arg&&S.certs[arg.toUpperCase()])qr(document.getElementById('qr2'),arg.toUpperCase());
+    document.getElementById('vForm').onsubmit=e=>{e.preventDefault();const id=document.getElementById('vId').value.trim();if(id)location.hash='verify-'+id.toUpperCase()};
+    const out=document.getElementById('vOut'),tf=document.getElementById('tForm');
+    tf.onsubmit=async e=>{e.preventDefault();out.innerHTML=await verifyText(document.getElementById('tText').value);const m=out.innerHTML.match(/id="qr2"/);if(m){const id=(document.getElementById('tText').value.match(/Certificate ID:\s*(\S+)/i)||[])[1];if(id)qr(document.getElementById('qr2'),id.toUpperCase())}};
+    document.getElementById('tEdit').onclick=()=>{const c=Object.values(S.certs).find(c=>c.level>=2)||Object.values(S.certs)[0];if(!c)return;
+      const fake=c.lot.split('-')[0]+'-0999';document.getElementById('tText').value=certText(c).replace(/^Product: (.*) lot .*$/m,'Product: $1 lot '+fake);tf.requestSubmit()};
+  }
+  if(v==='arrivals'){
+    const f=document.getElementById('aForm');if(!f)return;
+    document.getElementById('aCert').onchange=e=>{UI.arrCert=e.target.value};
+    if(UI.lastRescan&&S.certs[UI.lastRescan.c])drawRescan(S.certs[UI.lastRescan.c],UI.lastRescan.i);
+    f.onsubmit=async e=>{e.preventDefault();const c=S.certs[document.getElementById('aCert').value],w=f.querySelector('input[name=aw]:checked').value,by=document.getElementById('aBy').value.trim()||'Warehouse QA';
+      f.querySelector('button[type=submit]').disabled=true;await wait(600);rescan(c,w,by,Date.now());UI.lastRescan={c:c.id,i:c.rescans.length-1};save();route()};
+  }
+  if(v==='labs'){drawFL();
+    app.querySelectorAll('[data-algo]').forEach(b=>b.onclick=()=>{UI.flAlgo=b.dataset.algo;route()});
+    document.getElementById('flPlay').onclick=async e=>{const b=e.currentTarget,f=FL[UI.flAlgo];b.disabled=true;for(let r=1;r<=20;r++){UI.flRound=r;drawFL();document.getElementById('flHead').textContent=`Federated (${UI.flAlgo==='fedprox'?'FedProx':'FedAvg'}) at round ${r}: ${(f(r)*100).toFixed(1)}%, against ${(FL.pooled()*100).toFixed(1)}% with all data pooled`;app.querySelectorAll('.flr').forEach(n=>{n.textContent=`Round ${r}: update sent`});await wait(140)}b.disabled=false};
+    app.querySelectorAll('[data-ref]').forEach(b=>b.onclick=()=>{const i=S.instruments.find(x=>x.id===b.dataset.ref),last=i.refs[i.refs.length-1].drift;
+      const drift=last>=60?Math.round(8+Math.random()*10):Math.max(2,Math.round(last+(Math.random()*14-6)));i.refs.push({at:Date.now(),drift});save();route()});
+  }
+}
+let armed=null;
+document.getElementById('reset').onclick=async e=>{const b=e.currentTarget;
+  if(!armed){b.textContent='Click again to reset';armed=setTimeout(()=>{armed=null;b.textContent='Reset the demo'},3000);return}
+  clearTimeout(armed);armed=null;b.textContent='Reset the demo';try{localStorage.removeItem(KEY)}catch(x){}
+  Object.assign(UI,{filter:'action',lastRescan:null,arrCert:null,flRound:20});await seed();location.hash='lots';route()};
+window.addEventListener('hashchange',()=>{route();window.scrollTo(0,0)});
+(async()=>{try{const t=JSON.parse(localStorage.getItem(KEY)||'null');if(t&&t.v===VER)S=t}catch(e){}
+  if(!S)await seed();route()})();
+}
+</script>
+</body>
+</html>
