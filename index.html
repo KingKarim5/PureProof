@@ -17,11 +17,11 @@
    Every text colour meets 4.5:1 on its background in both themes */
 :root,:root[data-theme=light]{color-scheme:light;
 --bg:#F4F1EA;--panel:#FFFDF8;--panel2:#F8F5EE;--field:#FFFFFF;--ink:#1B1A17;--mut:#5C574D;--line:#E3DDD0;--line2:#CEC6B5;--range:#ECE7DC;
---tur:#E9A80C;--turdeep:#875800;--turwash:#FBEFD0;--red:#B42318;--redwash:#FCE7E3;--ok:#0E6B45;--okwash:#DFF2E8;--honey:#C2650A;
+--s-ok:#0E6B45;--s-wait:#E9A80C;--s-bad:#B42318;--tur:#E9A80C;--turdeep:#875800;--turwash:#FBEFD0;--red:#B42318;--redwash:#FCE7E3;--ok:#0E6B45;--okwash:#DFF2E8;--honey:#C2650A;
 --shadow:0 1px 2px rgba(27,26,23,.06),0 10px 26px -16px rgba(27,26,23,.22)}
 :root[data-theme=dark]{color-scheme:dark;
 --bg:#12110F;--panel:#1A1916;--panel2:#211F1B;--field:#151412;--ink:#F2EEE6;--mut:#B3AC9F;--line:#2F2C26;--line2:#47423A;--range:#2A2723;
---tur:#F0B429;--turdeep:#F2C04D;--turwash:#352910;--red:#FF8A75;--redwash:#3A1813;--ok:#5CCF98;--okwash:#10301F;--honey:#F09A4A;
+--s-ok:#2FA36E;--s-wait:#C98A0B;--s-bad:#E5533C;--tur:#F0B429;--turdeep:#F2C04D;--turwash:#352910;--red:#FF8A75;--redwash:#3A1813;--ok:#5CCF98;--okwash:#10301F;--honey:#F09A4A;
 --shadow:0 1px 0 rgba(255,255,255,.03) inset,0 14px 30px -18px rgba(0,0,0,.8)}
 :root{--side:#1B1A17;--sidetxt:#F1ECE2;--sidemut:#ABA495;--sideline:#302E29;--sidehi:#2B2925;
 --head:'Bricolage Grotesque',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;--r:14px}
@@ -114,6 +114,9 @@ tbody tr:last-child td{border-bottom:0}
 tr.go{cursor:pointer}tr.go:hover td,tr.go:focus td{background:var(--range)}
 .fig{position:relative;min-height:320px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
 svg text{font:13px 'Instrument Sans',sans-serif;fill:var(--mut);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.tip{position:absolute;left:0;top:0;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;font-weight:500;line-height:1.35;padding:7px 10px;border-radius:9px;white-space:nowrap;transform:translate(-50%,calc(-100% - 12px));opacity:0;transition:opacity .12s;z-index:5;box-shadow:var(--shadow)}
+.tip.on{opacity:1}
+.hit{fill:transparent;cursor:default}.hit:hover{fill:var(--ink);fill-opacity:.06}
 .legend{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:14px;color:var(--mut);margin-top:8px}
 .legend i{display:inline-block;width:18px;height:10px;margin-right:6px;vertical-align:middle;border-radius:2px}
 .ev{border:1px solid var(--line);border-left:5px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:var(--panel);box-shadow:var(--shadow)}
@@ -455,7 +458,25 @@ async function seed(){
 }
 
 /* ---------- charts ---------- */
-function chart(svg,draw){svg._draw=draw;if(!svg._ro){svg._ro=new ResizeObserver(()=>svg._draw&&svg._draw());svg._ro.observe(svg)}draw()}
+function chart(svg,draw){svg._draw=draw;if(!svg._ro){svg._ro=new ResizeObserver(()=>svg._draw&&svg._draw());svg._ro.observe(svg)}draw();tipify(svg)}
+function tipify(svg){const fig=svg.parentElement,tip=fig&&fig.querySelector('.tip');if(!tip||svg._tip)return;svg._tip=1;
+  const show=(t,x,y)=>{const r=fig.getBoundingClientRect();tip.textContent=t.dataset.tip;tip.style.left=Math.max(90,Math.min(r.width-90,x-r.left))+'px';tip.style.top=(y-r.top)+'px';tip.classList.add('on')};
+  svg.addEventListener('pointermove',e=>{const t=e.target.closest&&e.target.closest('[data-tip]');t?show(t,e.clientX,e.clientY):tip.classList.remove('on')});
+  svg.addEventListener('pointerleave',()=>tip.classList.remove('on'))}
+const topRound=(x,y,w,h,r)=>{r=Math.max(0,Math.min(r,w/2,h));return `M${x},${y+h}V${y+r}Q${x},${y} ${x+r},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h}Z`};
+/* bars: how far the scan sits from its reference, band by band (computed from the same curves drawn above) */
+function diffBars(svg,p,f,ref,region){
+  const P=PRODUCTS[p];
+  chart(svg,()=>{const W=svg.clientWidth||600,H=svg.clientHeight||96,m={l:16,r:16,t:6,b:6};
+    const X=w=>m.l+(w-P.from)/(P.to-P.from)*(W-m.l-m.r),nb=Math.max(24,Math.min(72,Math.floor((W-m.l-m.r)/9)));
+    const bins=[...Array(nb)].map((_,i)=>{const a=P.from+(P.to-P.from)*i/nb,b=P.from+(P.to-P.from)*(i+1)/nb;let v=0;for(let k=0;k<6;k++){const w=a+(b-a)*(k+.5)/6;v+=Math.abs(f(w)-ref(w))}return {a,b,v:v/6}});
+    const mx=Math.max(.03,...bins.map(x=>x.v)),bw=(W-m.l-m.r)/nb,lo=region&&Math.min(region[0],region[1]),hi=region&&Math.max(region[0],region[1]);
+    let s=`<line x1="${m.l}" x2="${W-m.r}" y1="${H-m.b}" y2="${H-m.b}" stroke="var(--line2)"/>`;
+    bins.forEach((x,i)=>{const h=Math.max(1.5,x.v/mx*(H-m.t-m.b)),px=m.l+i*bw+1,hot=region&&Math.max(x.a,x.b)>=lo&&Math.min(x.a,x.b)<=hi;
+      s+=`<path d="${topRound(px,H-m.b-h,Math.max(1,bw-2),h,2)}" fill="${hot?'var(--s-bad)':'var(--mut)'}" fill-opacity="${hot?1:.55}"/>`;
+      s+=`<rect class="hit" x="${m.l+i*bw}" y="${m.t}" width="${bw}" height="${H-m.t-m.b}" data-tip="${Math.round(x.a)}–${Math.round(x.b)} cm⁻¹: difference ${x.v.toFixed(3)}${hot?' · drove the flag':''}"/>`});
+    svg.innerHTML=s});
+}
 function spec(svg,p,lines,band,region){
   const P=PRODUCTS[p];
   chart(svg,()=>{
@@ -520,8 +541,10 @@ function vLot(id){
   <div class="g2">
     <div class="card"><h2>${src?`This scan over lot ${esc(src.id)}'s scan`:`Spectrum against genuine ${P.noun}`}</h2>
       <div class="fig"><svg id="spec" role="img" aria-label="Spectrum of lot ${esc(l.id)}"></svg></div>
+      <p class="note" style="margin:6px 0 0"><b style="color:var(--ink)">${src?`Difference from lot ${esc(src.id)}'s scan`:`Difference from genuine ${P.noun}`}</b>, band by band${src?': almost none, because it is the same measurement':''}</p>
+      <div class="fig" style="min-height:96px"><svg id="diff" role="img" aria-label="Bar chart of how far this scan differs from ${src?'the earlier scan':'genuine '+P.noun} in each spectral band"></svg><div class="tip" aria-hidden="true"></div></div>
       <div class="legend">${src?`<span><i style="background:var(--ink)"></i>Lot ${esc(src.id)}, ${when(src.at)}</span><span><i style="background:var(--tur)"></i>Lot ${esc(l.id)}, this scan</span>`
-        :`<span><i style="background:var(--range)"></i>Genuine ${P.noun} range</span><span><i style="background:${l.flaggedByAI?'var(--red)':'var(--ok)'}"></i>This scan</span>${l.flaggedByAI?'<span><i style="background:var(--turwash);border:1px solid var(--tur)"></i>Region that drove the flag</span>':''}`}</div>
+        :`<span><i style="background:var(--range)"></i>Genuine ${P.noun} range</span><span><i style="background:${l.flaggedByAI?'var(--red)':'var(--ok)'}"></i>This scan</span>${l.flaggedByAI?'<span><i style="background:var(--turwash);border:1px solid var(--tur)"></i>Region that drove the flag</span><span><i style="background:var(--s-bad)"></i>Bands that drove the flag</span>':''}`}</div>
       <p class="note">Illustration. In the build, the highlighted region comes from the model's band importance scores, so a person can check its reasoning.</p>
     </div>
     <div>${evc('Adulteration',r.adult)}${evc('Unknown fraud',r.unknown)}${evc('Real scan',r.real)}${evc('Claim match',r.claim)}</div>
@@ -693,13 +716,31 @@ function vLabs(){
     <div class="acts"><button type="button" class="btn" id="flPlay">Replay 20 rounds</button></div>
     <p class="note">Illustration of the dashboard. In the build, these curves come from Flower runs on the public milk NIR dataset (8-band sensor, about 20,000 rows) split unevenly across five simulated labs.</p></div>
   <div class="card"><h2>How it works</h2><p>Each round, every lab trains the shared model on its own scans and sends back only the updated weights. The server averages them: FedAvg weights labs by data size; FedProx adds a pull toward the shared model, which helps when labs' data differ a lot, as here.</p><p>We compare three results: each lab alone, all labs federated, and all data pooled. The aim is for federated to come close to pooled, with no lab sharing a scan.</p></div></div>
+  <div class="card mt"><h2 id="lbHead">Each lab at round ${r}: alone against the shared federated model</h2>
+    <div class="fig" style="min-height:250px"><svg id="lbSvg" role="img" aria-label="Grouped bar chart of each lab's accuracy training alone and with the federated model"></svg><div class="tip" aria-hidden="true"></div></div>
+    <div class="legend"><span><i style="background:var(--s-wait)"></i>Lab trains alone</span><span><i style="background:var(--ink)"></i>Federated model, tested on that lab's own scans</span></div>
+    <p class="note">Illustration, like the curve above. Small and lopsided labs gain the most, because they learn from patterns they never see themselves.</p></div>
   <h2 class="mt">Learning from lab results</h2>
   <div class="g2e">${Object.entries(S.models).map(([p,m])=>`<div class="card"><h3>${PRODUCTS[p].name} model ${m.inUse} in use</h3><p>${labels[p]} lab-confirmed label${labels[p]===1?'':'s'} since release. Retraining starts at 10; ${m.next} ships only if it beats ${m.inUse} on held-out samples.</p><div class="meter"><i style="width:${Math.min(100,labels[p]*10)}%"></i></div></div>`).join('')}</div>
   <h2 class="mt">Instrument health</h2><p class="note">Each morning a reference sample is scanned on every instrument. Drift is shown as a share of the alarm limit; an instrument is flagged before it causes false alarms.</p>
   <div class="scroll"><table class="stack"><thead><tr><th>Instrument</th><th>Product</th><th>Last 7 reference scans</th><th>Latest</th><th>Status</th><th></th></tr></thead><tbody>
   ${S.instruments.map(i=>{const last=i.refs[i.refs.length-1],h=health(last.drift);return `<tr><td><b>${i.id}</b></td><td>${PRODUCTS[i.product].name}</td><td><div class="spark">${i.refs.slice(-7).map(x=>`<i class="${health(x.drift)[2]}" style="height:${Math.max(6,Math.min(100,x.drift))}%" title="${x.drift}%"></i>`).join('')}</div></td><td class="num">${last.drift}% · ${when(last.at)}</td><td><span class="chip ${h[1]}">${h[0]}</span></td><td><button type="button" class="btn sec" data-ref="${i.id}">${last.drift>=60?'Recalibrate':'Run reference scan'}</button></td></tr>`}).join('')}</tbody></table></div>`;
 }
-function drawFL(){
+const LAB_ALONE=[[.66,.09],[.65,.08],[.70,.07],[.63,.08],[.55,.06]],LAB_GAP=[.012,.02,.004,.026,.045];
+const labAcc=(i,r,f)=>[LAB_ALONE[i][0]+LAB_ALONE[i][1]*(1-Math.exp(-r/4)),f(r)-LAB_GAP[i]];
+function labBars(){
+  const svg=document.getElementById('lbSvg');if(!svg)return;
+  chart(svg,()=>{const W=svg.clientWidth||600,H=svg.clientHeight||250,m={l:44,r:8,t:12,b:30},R=UI.flRound,f=FL[UI.flAlgo];
+    const gw=(W-m.l-m.r)/LABS.length,Y=a=>H-m.b-a*(H-m.t-m.b),bw=Math.min(40,gw*.3);
+    let s='';[0,.25,.5,.75,1].forEach(a=>{s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(a)}" y2="${Y(a)}" stroke="var(--line)"${a?' stroke-dasharray="2 4"':''}/><text x="${m.l-8}" y="${Y(a)+4}" text-anchor="end">${a*100}%</text>`});
+    LABS.forEach(([n],i)=>{const [al,fe]=labAcc(i,R,f),cx=m.l+i*gw+gw/2;
+      [[al,'var(--s-wait)','alone'],[fe,'var(--ink)','federated']].forEach(([v,c,k],j)=>{const x=cx-bw-1+j*(bw+2),h=v*(H-m.t-m.b);
+        s+=`<path d="${topRound(x,Y(v),bw,h,4)}" fill="${c}"/><rect class="hit" x="${x}" y="${m.t}" width="${bw}" height="${H-m.t-m.b}" data-tip="${n}, ${k}: ${(v*100).toFixed(1)}%"/>`});
+      s+=`<text x="${cx}" y="${Y(fe)-7}" text-anchor="middle" style="fill:var(--ink);font-weight:600">+${Math.round((fe-al)*100)} pts</text><text x="${cx}" y="${H-m.b+19}" text-anchor="middle">${n}</text>`});
+    svg.innerHTML=s});
+  const h=document.getElementById('lbHead');if(h)h.textContent=`Each lab at round ${UI.flRound}: alone against the shared federated model`;
+}
+function drawFL(){labBars();
   const svg=document.getElementById('flSvg');if(!svg)return;
   chart(svg,()=>{const W=svg.clientWidth||600,H=svg.clientHeight||280,m={l:44,r:16,t:14,b:36},R=UI.flRound,f=FL[UI.flAlgo];
     const X=r=>m.l+(r-1)/19*(W-m.l-m.r),Y=a=>H-m.b-(a-0.6)/0.4*(H-m.t-m.b);
@@ -745,9 +786,28 @@ function vToday(){
     return `<section class="col" aria-label="${t}"><div class="col-h" style="--c:${c}"><span class="dot"></span><h2>${t}</h2><span class="cnt">${ls.length}</span></div>
     ${ls.slice(0,3).map(ticket).join('')||'<div class="empty">Nothing here right now</div>'}
     ${ls.length>3?`<a class="more" href="#lots" data-go-f="${f}">See all ${ls.length} →</a>`:''}</section>`}).join('')}</div>
-  <div class="g2 mt"><div class="card"><h2>What just happened</h2><ul class="feed">${feed.map(({l,e})=>`<li><time>${when(e.at)}</time><span><a href="#lot-${esc(l.id)}">${esc(l.id)}</a> ${esc(e.text)}</span></li>`).join('')}</ul></div>
+  <div class="g2 mt"><div class="card"><h2>Lots sealed each day</h2><p class="note" style="margin:-6px 0 6px">Last 10 days, coloured by where each lot is now. Point at a bar for its numbers.</p>
+    <div class="fig" style="min-height:230px"><svg id="dayBars" role="img" aria-label="Stacked bar chart of lots sealed per day over the last 10 days: ${DAYG.map(g=>S.lots.filter(g[3]).length+' '+g[0].toLowerCase()).join(', ')}"></svg><div class="tip" aria-hidden="true"></div></div>
+    <div class="legend">${DAYG.map(g=>`<span><i style="background:${g[2]}"></i>${g[0]} (${S.lots.filter(g[3]).length})</span>`).join('')}</div></div>
   <div class="card"><h2>Suppliers to watch</h2>${watch.map(s=>`<div class="watch"><div><b>${esc(s.name)}</b><span> · ${s.lots} lot${s.lots===1?'':'s'}</span><div><span class="chip ${s.plan[1]}" style="margin-top:6px">${s.plan[0].split(':')[0]} sampling</span></div></div><div><div class="num" style="text-align:right;font-weight:600">${Math.round(s.risk*100)}% risk</div><div class="meter"><i style="width:${Math.min(100,s.risk*200)}%;background:${s.risk>=0.35?'var(--red)':s.risk>=0.22?'var(--tur)':'var(--ok)'}"></i></div></div></div>`).join('')}
-  <div class="acts"><a class="btn sec" href="#suppliers">All scorecards</a></div></div></div>`;
+  <div class="acts"><a class="btn sec" href="#suppliers">All scorecards</a></div></div></div>
+  <div class="card mt"><h2>What just happened</h2><ul class="feed">${feed.map(({l,e})=>`<li><time>${when(e.at)}</time><span><a href="#lot-${esc(l.id)}">${esc(l.id)}</a> ${esc(e.text)}</span></li>`).join('')}</ul></div>`;
+}
+const DAYG=[['Certified','done','var(--s-ok)',l=>l.status==='certified'],['In progress','wait','var(--s-wait)',l=>['flag','review','ready','held'].includes(l.status)],['Stopped','stop','var(--s-bad)',l=>['rejected','void'].includes(l.status)]];
+function dayBars(svg){
+  chart(svg,()=>{const W=svg.clientWidth||600,H=svg.clientHeight||230,m={l:30,r:6,t:10,b:28};
+    const days=[...Array(10)].map((_,i)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-9+i);return d});
+    const data=days.map(d=>{const ls=S.lots.filter(l=>new Date(l.at).toDateString()===d.toDateString());return {d,c:DAYG.map(g=>ls.filter(g[3]).length),n:ls.length}});
+    const top=Math.max(4,...data.map(x=>x.n))+1,bw=(W-m.l-m.r)/data.length,Y=v=>H-m.b-v/top*(H-m.t-m.b);
+    let s='';for(let v=0;v<=top;v+=top>8?2:1){s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"${v?' stroke-dasharray="2 4"':''}/><text x="${m.l-8}" y="${Y(v)+4}" text-anchor="end">${v}</text>`}
+    data.forEach((x,i)=>{const w=Math.min(34,bw*.58),px=m.l+i*bw+(bw-w)/2,lab=new Date().toDateString()===x.d.toDateString()?'Today':x.d.getDate()+' '+MON[x.d.getMonth()];
+      let y=Y(0);const segs=x.c.map((c,k)=>({c,k})).filter(z=>z.c);
+      segs.forEach((z,j)=>{const h=z.c/top*(H-m.t-m.b),gap=j<segs.length-1?2:0;y-=h;
+        s+=j===segs.length-1?`<path d="${topRound(px,y,w,h,4)}" fill="${DAYG[z.k][2]}"/>`:`<rect x="${px}" y="${y+gap}" width="${w}" height="${Math.max(0,h-gap)}" fill="${DAYG[z.k][2]}"/>`});
+      if(x.n)s+=`<text x="${px+w/2}" y="${Y(x.n)-6}" text-anchor="middle" style="fill:var(--ink);font-weight:600">${x.n}</text>`;
+      if(bw>=44||i%2===1)s+=`<text x="${px+w/2}" y="${H-m.b+18}" text-anchor="middle">${lab}</text>`;
+      s+=`<rect class="hit" x="${m.l+i*bw}" y="${m.t}" width="${bw}" height="${H-m.t-m.b}" data-tip="${lab}: ${x.n} lot${x.n===1?'':'s'}${x.n?' · '+DAYG.map((g,k)=>x.c[k]+' '+g[0].toLowerCase()).join(' · '):''}"/>`});
+    svg.innerHTML=s});
 }
 function lotStamp(l){const c=l.cert&&S.certs[l.cert];
   return l.status==='certified'?`<span class="rstamp ok">Certified · ${LEVEL[c.level]}</span>`:l.status==='rejected'?'<span class="rstamp no">Rejected</span>':l.status==='held'?'<span class="rstamp mid">Held for lab</span>':l.status==='void'?'<span class="rstamp no">Scan not usable</span>':''}
@@ -770,9 +830,11 @@ function bind(v,arg){
   app.querySelectorAll('tr[data-lot]').forEach(tr=>{const go=()=>{location.hash='lot-'+tr.dataset.lot};tr.onclick=go;tr.onkeydown=e=>{if(e.key==='Enter')go()}});
   app.querySelectorAll('[data-arr]').forEach(b=>b.onclick=()=>{UI.arrCert=b.dataset.arr;location.hash='arrivals'});
   app.querySelectorAll('[data-go-f]').forEach(a=>a.onclick=()=>{UI.filter=a.dataset.goF});
+  if(v==='today')dayBars(document.getElementById('dayBars'));
   if(v==='lot'){
     const l=lot(arg);if(!l)return;const s=SAMPLES[l.eff],P=PRODUCTS[l.product],src=l.copyOf&&lot(l.copyOf);
     const f=specFn(l.product,s.kind,s.pct,l.seed);
+    diffBars(document.getElementById('diff'),l.product,f,src?(w=>f(w)+0.0008):BASE[l.product],l.flaggedByAI&&!src?REGION[s.kind]:null);
     if(src)spec(document.getElementById('spec'),l.product,[{f,c:'var(--ink)',w:3.2},{f:w=>f(w)+0.0008,c:'var(--tur)',w:1.6,dash:'6 3'}]);
     else spec(document.getElementById('spec'),l.product,[{f,c:l.flaggedByAI?'var(--red)':'var(--ok)',w:2}],{f:BASE[l.product],d:l.product==='honey'?.035:.03},l.flaggedByAI?REGION[s.kind]:null);
     const so=document.getElementById('soForm');
