@@ -39,7 +39,7 @@ Flagged lots go to an accredited lab. The lab report stays the legal document; P
 
 ## Mockup screens
 
-Open `index.html` or the live link. It is an interactive, frontend-only mockup: it runs in your browser and keeps its sample data on your device. Every lot, supplier and AI result in it is illustrative; **Reset the demo** restores the starting data. The Light and Dark buttons in the sidebar switch the colour theme.
+Open `index.html` or the live link. It is an interactive, frontend-only mockup: it runs in your browser and keeps its sample data on your device. Every lot, supplier and AI result in it is illustrative; **Reset the demo** restores the starting data. The Light and Dark buttons at the top right switch the colour theme.
 
 The screens are connected: a scan you make on *New scan* appears in *Lots*, your sign-off issues a certificate, the certificate can be checked on *Verify*, an arrival re-scan changes its trust level, and every outcome updates the supplier scorecards.
 
