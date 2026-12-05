@@ -8,7 +8,7 @@ Aethermind 2026, Round 1 · Track 2.3: Daily Goods (FMCG) and Retail · SDG targ
 |---|---|
 | Live mockup | [kingkarim5.github.io/PureProof](https://kingkarim5.github.io/PureProof/) |
 | Pitch deck (PDF) | [docs/PureProof_Round1.pdf](docs/PureProof_Round1.pdf) |
-| Video pitch | _add your YouTube link_ |
+| Video pitch | [youtube.com/watch?v=NyPHg0ilTrE](https://www.youtube.com/watch?v=NyPHg0ilTrE) |
 
 > **Round 1 rules.** This repository contains only the static frontend mockup and documentation. No backend, database or AI code will be added before 11 December 2026, 12:00 PM, as the Aethermind 2026 rulebook requires.
 
