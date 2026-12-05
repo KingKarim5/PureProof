@@ -39,13 +39,13 @@ Flagged lots go to an accredited lab. The lab report stays the legal document; P
 
 ## Mockup screens
 
-Open `index.html` or the live link. It is an interactive, frontend-only mockup: it runs in your browser and keeps its sample data on your device. Every lot, supplier and AI result in it is illustrative; **Reset the demo** restores the starting data. The moon or sun button in the header switches between light and dark mode.
+Open `index.html` or the live link. It is an interactive, frontend-only mockup: it runs in your browser and keeps its sample data on your device. Every lot, supplier and AI result in it is illustrative; **Reset the demo** restores the starting data. The Light and Dark buttons in the sidebar switch the colour theme.
 
 The screens are connected: a scan you make on *New scan* appears in *Lots*, your sign-off issues a certificate, the certificate can be checked on *Verify*, an arrival re-scan changes its trust level, and every outcome updates the supplier scorecards.
 
 | Screen | What you can do |
 |---|---|
-| Overview (`#home`) | The front page: what PureProof does, a live preview of a flagged lot, a certificate and an arrival re-scan, and counts taken from the demo data |
+| Today (`#today`) | The start screen: every lot as a ticket on a board (needs a decision, with the lab, certified, stopped), what just happened, and suppliers to watch |
 | Lots (`#lots`) | See which lots need a decision; filter by status |
 | New scan (`#new`) | Pick a demo sample (pure, 2–9% flour, unknown additive, honey with syrup, or a re-saved copy of an old scan); it is fingerprinted and the four checks appear |
 | Lot (`#lot-…`) | Spectrum against the genuine range, the region behind the flag, the four checks, the seal, the lot's passport and history; approve, hold, override with a required reason, request a fresh scan, or attach a lab report |

@@ -6,84 +6,98 @@
 <title>PureProof</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+Bengali:wght@600&display=swap" rel="stylesheet">
-<meta name="theme-color" content="#F6F4EE">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Instrument+Sans:wght@400..600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#1B1A17">
 <script>(()=>{let t;try{t=localStorage.getItem('pp-theme')}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t})()</script>
 <style>
-/* VOICE work: a QC lab's daily tool, calm and exact, with a confident front door
-   IDEA a lot passport: every lot collects stamps (sealed, checked, signed, certified, re-scanned, lab) as it moves
-   COLOUR warm paper or warm night, ink text, turmeric for action, chilli red for fails, leaf green for passes
-   TYPE Archivo display + IBM Plex Sans text, Plex Mono for fingerprints, Noto Sans Bengali for the Bangla line
+/* IDEA every lot is a ticket that travels: scanned, checked, signed, certified, re-scanned. Its spectrum is its face.
+   SHELL a dark ink sidebar grouped by who uses each screen; the work area is warm paper (light) or warm night (dark)
+   MARKS perforated tickets, rubber stamps for final decisions, spectra drawn small on every ticket
+   TYPE Bricolage Grotesque for headings, Instrument Sans for text, Plex Mono only for IDs
    Every text colour meets 4.5:1 on its background in both themes */
 :root,:root[data-theme=light]{color-scheme:light;
---bg:#F6F4EE;--panel:#FFFFFF;--panel2:#FAF8F3;--field:#FFFFFF;--ink:#15120D;--mut:#575045;--line:#E3DCCD;--line2:#CFC4AE;--range:#ECE6D8;
---tur:#F2B21B;--turdeep:#8A5A00;--turwash:#FDF0CF;--red:#B42318;--redwash:#FDE8E4;--ok:#0F6B3E;--okwash:#E1F3E8;
---shadow:0 1px 2px rgba(21,18,13,.05),0 12px 32px -16px rgba(21,18,13,.20);--glass:rgba(246,244,238,.78);--glow:rgba(242,178,27,.30)}
+--bg:#F4F1EA;--panel:#FFFDF8;--panel2:#F8F5EE;--field:#FFFFFF;--ink:#1B1A17;--mut:#5C574D;--line:#E3DDD0;--line2:#CEC6B5;--range:#ECE7DC;
+--tur:#E9A80C;--turdeep:#875800;--turwash:#FBEFD0;--red:#B42318;--redwash:#FCE7E3;--ok:#0E6B45;--okwash:#DFF2E8;--honey:#C2650A;
+--shadow:0 1px 2px rgba(27,26,23,.06),0 10px 26px -16px rgba(27,26,23,.22)}
 :root[data-theme=dark]{color-scheme:dark;
---bg:#0E0C09;--panel:#18150F;--panel2:#1E1A13;--field:#120F0B;--ink:#F4EFE4;--mut:#B9AF9D;--line:#2D271E;--line2:#433A2C;--range:#2A241B;
---tur:#F2B21B;--turdeep:#F6C54A;--turwash:#33270A;--red:#FF8C75;--redwash:#3A1712;--ok:#5ED39A;--okwash:#0F2E1E;
---shadow:0 1px 0 rgba(255,255,255,.04) inset,0 16px 36px -18px rgba(0,0,0,.75);--glass:rgba(14,12,9,.78);--glow:rgba(242,178,27,.22)}
-:root{--head:'Archivo',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;--r:16px}
+--bg:#12110F;--panel:#1A1916;--panel2:#211F1B;--field:#151412;--ink:#F2EEE6;--mut:#B3AC9F;--line:#2F2C26;--line2:#47423A;--range:#2A2723;
+--tur:#F0B429;--turdeep:#F2C04D;--turwash:#352910;--red:#FF8A75;--redwash:#3A1813;--ok:#5CCF98;--okwash:#10301F;--honey:#F09A4A;
+--shadow:0 1px 0 rgba(255,255,255,.03) inset,0 14px 30px -18px rgba(0,0,0,.8)}
+:root{--side:#1B1A17;--sidetxt:#F1ECE2;--sidemut:#ABA495;--sideline:#302E29;--sidehi:#2B2925;
+--head:'Bricolage Grotesque',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;--r:14px}
+:root[data-theme=dark]{--side:#0B0A09;--sideline:#22201C;--sidehi:#1F1D1A}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:84px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'IBM Plex Sans',system-ui,sans-serif;overflow-x:clip;transition:background-color .25s,color .25s}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Instrument Sans',system-ui,sans-serif;overflow-x:clip}
 a{color:inherit}
 button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--tur);outline-offset:2px}
-.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,4vw);padding-right:max(16px,4vw)}
 
-/* header */
-.top{position:sticky;top:0;z-index:30;background:var(--glass);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--line)}
-.bar{display:flex;align-items:center;gap:10px 20px;padding-top:12px;padding-bottom:12px}
-.brand{display:flex;align-items:center;gap:10px;font:800 22px/1 var(--head);letter-spacing:-.02em;text-decoration:none;flex:none}
-.mark{width:34px;height:34px;border-radius:10px;background:var(--tur);display:grid;place-items:center;box-shadow:0 6px 16px -6px var(--glow)}
-nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;padding:2px}
-nav::-webkit-scrollbar{display:none}
-nav a{flex:none;text-decoration:none;font-weight:600;font-size:15px;padding:8px 13px;border-radius:999px;color:var(--mut);white-space:nowrap}
-nav a:hover{background:var(--range);color:var(--ink)}
-nav a.on{background:var(--ink);color:var(--bg)}
-.tools{margin-left:auto;display:flex;align-items:center;gap:10px;flex:none}
-.who{font-size:14px;color:var(--mut);display:flex;align-items:center;gap:8px;white-space:nowrap}
-.who i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px var(--okwash)}
-.icon-btn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center;cursor:pointer;color:var(--ink);flex:none}
-.icon-btn:hover{border-color:var(--line2)}
-[data-theme=light] .i-sun,[data-theme=dark] .i-moon{display:none}
-.notice{display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center;margin-top:14px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-size:14px;color:var(--mut)}
-.notice .tag{font:600 12px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;background:var(--turwash);color:var(--turdeep);padding:6px 9px;border-radius:999px}
-.notice>span:not(.tag){flex:1 1 30em}
-.notice .tag{flex:none}
-.notice button{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:14px;cursor:pointer;color:var(--ink)}
+/* shell */
+.shell{display:grid;grid-template-columns:264px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--side);color:var(--sidetxt);display:flex;flex-direction:column;padding:22px 16px 18px;gap:18px}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;padding:0 6px}
+.brand b{display:block;font:800 22px/1 var(--head);letter-spacing:-.02em}
+.brand small{display:block;font-size:13px;color:var(--sidemut);margin-top:4px}
+.mark{width:38px;height:38px;border-radius:11px;background:var(--tur);display:grid;place-items:center;flex:none;transform:rotate(-4deg)}
+#nav{display:flex;flex-direction:column;gap:2px}
+#nav .grp{margin:16px 10px 6px;font:500 12px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--sidemut)}
+#nav a{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;text-decoration:none;font-weight:500;color:var(--sidetxt);position:relative}
+#nav a svg{flex:none;opacity:.8}
+#nav a:hover{background:var(--sidehi)}
+#nav a.on{background:var(--sidehi);font-weight:600}
+#nav a.on::before{content:"";position:absolute;left:-16px;top:8px;bottom:8px;width:4px;border-radius:0 4px 4px 0;background:var(--tur)}
+#nav a.on svg{opacity:1;color:var(--tur)}
+.badge{margin-left:auto;font:600 12px/1 var(--mono);background:var(--tur);color:#1B1A17;border-radius:999px;padding:4px 8px}
+.badge:empty{display:none}
+.side-foot{margin-top:auto;display:flex;flex-direction:column;gap:12px}
+.themes{display:grid;grid-template-columns:1fr 1fr;background:var(--sidehi);border:1px solid var(--sideline);border-radius:12px;padding:4px;gap:4px}
+.themes button{display:flex;align-items:center;justify-content:center;gap:7px;border:0;border-radius:9px;padding:8px 6px;background:transparent;color:var(--sidemut);cursor:pointer;font-weight:600;font-size:14px}
+.themes button[aria-pressed=true]{background:var(--sidetxt);color:#1B1A17}
+.mock{border:1px dashed var(--sideline);border-radius:12px;padding:12px;font-size:13px;color:var(--sidemut);line-height:1.45}
+.mock b{display:block;color:var(--sidetxt);font-size:14px;margin-bottom:4px}
+.mock button{margin-top:10px;width:100%;background:transparent;border:1px solid var(--sideline);color:var(--sidetxt);border-radius:9px;padding:8px;cursor:pointer;font-size:14px}
+.mock button:hover{border-color:var(--sidemut)}
+.mbar{display:none}
+.scrim{display:none}
+.main{max-width:1200px;margin:0 auto;padding:34px clamp(16px,3.4vw,44px) 56px}
+.foot{padding-top:0;padding-bottom:40px;font-size:14px;color:var(--mut)}
+.foot p{margin:0;padding-top:18px;border-top:1px solid var(--line)}
 
-main{padding-top:26px;padding-bottom:64px}
-.crumb{font:500 13px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--turdeep);margin:0 0 10px}
-h1{font:800 clamp(30px,4vw,46px)/1.05 var(--head);letter-spacing:-.025em;margin:0 0 10px;text-wrap:balance}
+/* type */
+.crumb{display:inline-flex;align-items:center;gap:8px;font:500 12px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--turdeep);margin:0 0 12px}
+.crumb::before{content:"";width:18px;height:2px;background:var(--tur)}
+h1{font:800 clamp(28px,3.4vw,42px)/1.06 var(--head);letter-spacing:-.025em;margin:0 0 10px;text-wrap:balance}
 h2{font:700 20px/1.2 var(--head);margin:0 0 12px;letter-spacing:-.01em}
 h3{font-size:16px;margin:0}
-.lede{color:var(--mut);margin:0 0 22px;max-width:72ch;font-size:17px}
+.lede{color:var(--mut);margin:0 0 22px;max-width:70ch;font-size:17px}
+.note{font-size:14px;color:var(--mut)}
+.mono{font-family:var(--mono);font-size:14px;overflow-wrap:anywhere}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.titlerow{display:flex;align-items:flex-start;justify-content:space-between;gap:12px 24px;flex-wrap:wrap}
+
+/* components */
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--shadow)}
 .g2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;align-items:start}
 .g2e{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
 .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .mt{margin-top:18px}
-.note{font-size:14px;color:var(--mut)}
-.mono{font-family:var(--mono);font-size:14px;overflow-wrap:anywhere}
-.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;white-space:nowrap;line-height:1.3}
 .chip::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
 .chip.wrap{white-space:normal}
 .c-ok{background:var(--okwash);color:var(--ok)}.c-no{background:var(--redwash);color:var(--red)}.c-mid{background:var(--turwash);color:var(--turdeep)}.c-off{background:var(--range);color:var(--mut)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border:1.5px solid var(--ink);border-radius:10px;padding:10px 18px;font-weight:600;cursor:pointer;text-decoration:none;background:var(--ink);color:var(--bg);transition:transform .15s,filter .15s}
-.btn:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border:1.5px solid var(--ink);border-radius:11px;padding:10px 18px;font-weight:600;cursor:pointer;text-decoration:none;background:var(--ink);color:var(--bg)}
+.btn:hover{filter:brightness(1.12)}
 .btn.sec{background:transparent;color:var(--ink);border-color:var(--line2)}
 .btn.sec:hover{border-color:var(--ink)}
-.btn.acc{background:var(--tur);border-color:var(--tur);color:#15120D;box-shadow:0 10px 24px -12px var(--glow)}
-.btn.lg{min-height:52px;padding:12px 22px;font-size:17px;border-radius:12px}
+.btn.acc{background:var(--tur);border-color:var(--tur);color:#1B1A17}
 .btn.warn{background:var(--red);border-color:var(--red);color:var(--bg)}
-.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn:disabled{opacity:.45;cursor:not-allowed}
 .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:12px;margin-bottom:20px}
-.stat{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--c,var(--ink));border-radius:14px;padding:12px 16px;box-shadow:var(--shadow)}
-.stat b{display:block;font:800 34px/1.1 var(--head)}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 16px 12px 18px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.stat::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c,var(--ink))}
+.stat b{display:block;font:800 32px/1.1 var(--head)}
 .stat span{font-size:14px;color:var(--mut)}
 .filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
 .filters button{border:1.5px solid var(--line);background:var(--panel);border-radius:999px;padding:7px 14px;cursor:pointer;font-weight:600;font-size:14px;min-height:40px;color:var(--mut)}
@@ -96,7 +110,7 @@ td{padding:13px 14px;border-bottom:1px solid var(--line);vertical-align:top;font
 tbody tr:last-child td{border-bottom:0}
 tr.go{cursor:pointer}tr.go:hover td,tr.go:focus td{background:var(--range)}
 .fig{position:relative;min-height:320px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
-svg text{font:13px 'IBM Plex Sans',sans-serif;fill:var(--mut);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+svg text{font:13px 'Instrument Sans',sans-serif;fill:var(--mut);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
 .legend{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:14px;color:var(--mut);margin-top:8px}
 .legend i{display:inline-block;width:18px;height:10px;margin-right:6px;vertical-align:middle;border-radius:2px}
 .ev{border:1px solid var(--line);border-left:5px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:var(--panel);box-shadow:var(--shadow)}
@@ -105,12 +119,17 @@ svg text{font:13px 'IBM Plex Sans',sans-serif;fill:var(--mut);paint-order:stroke
 .ev p{margin:6px 0 0;font-size:15px}
 .kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;font-size:15px}
 .kv>span:nth-child(odd){color:var(--mut)}
-.pass{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:16px 0 20px}
-.stamp{border:2px dashed var(--line2);border-radius:12px;padding:9px 11px;font-size:13px;color:var(--mut);min-height:64px;background:var(--panel)}
-.stamp b{display:block;font-size:14px}
-.stamp.ok{border-style:solid;border-color:var(--ok);color:var(--ok);background:var(--okwash)}
-.stamp.no{border-style:solid;border-color:var(--red);color:var(--red);background:var(--redwash)}
-.stamp.mid{border-style:solid;border-color:var(--tur);color:var(--turdeep);background:var(--turwash)}
+.pass{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;margin:16px 0 22px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow)}
+.stamp{padding:12px 14px 12px 34px;font-size:13px;color:var(--mut);border-right:1px dashed var(--line2);position:relative}
+.stamp:last-child{border-right:0}
+.stamp::before{content:"";position:absolute;left:13px;top:15px;width:12px;height:12px;border-radius:50%;border:2px solid var(--line2);background:var(--panel)}
+.stamp b{display:block;font-size:14px;color:var(--ink)}
+.stamp.ok::before{background:var(--ok);border-color:var(--ok)}.stamp.ok{color:var(--ok)}
+.stamp.no::before{background:var(--red);border-color:var(--red)}.stamp.no{color:var(--red)}
+.stamp.mid::before{background:var(--tur);border-color:var(--tur)}.stamp.mid{color:var(--turdeep)}
+.rstamp{display:inline-block;transform:rotate(-7deg);border:3px double currentColor;border-radius:10px;padding:7px 14px;font:800 15px/1.1 var(--head);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;flex:none;margin-top:6px}
+.titlerow .rstamp{margin:8px 8px 16px}
+.rstamp.ok{color:var(--ok)}.rstamp.no{color:var(--red)}.rstamp.mid{color:var(--turdeep)}
 fieldset{border:1px solid var(--line);border-radius:12px;padding:8px 14px;margin:0 0 14px}
 legend{font-weight:600;padding:0 6px}
 label.opt{display:flex;gap:10px;align-items:flex-start;padding:8px 0;cursor:pointer}
@@ -122,12 +141,13 @@ input[type=text],input[type=number],select,textarea{width:100%;font-size:16px;bo
 input:focus,select:focus,textarea:focus{border-color:var(--turdeep);outline:none;box-shadow:0 0 0 4px var(--turwash)}
 textarea{min-height:90px;resize:vertical}
 .err{color:var(--red);font-size:14px;margin-top:6px}
-.flash{background:var(--okwash);color:var(--ok);border-radius:12px;padding:12px 16px;margin-bottom:16px;font-weight:500;border:1px solid color-mix(in srgb,var(--ok) 30%,transparent)}
-.flash.no{background:var(--redwash);color:var(--red);border-color:color-mix(in srgb,var(--red) 30%,transparent)}
+.flash{background:var(--okwash);color:var(--ok);border-radius:12px;padding:12px 16px;margin-bottom:16px;font-weight:500}
+.flash.no{background:var(--redwash);color:var(--red)}
 .log{list-style:none;margin:0;padding:0}
 .log li{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:12px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.log li:last-child{border-bottom:0}
 .log time{color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
-.cert{background:var(--panel);border:1.5px solid var(--line2);border-top:6px solid var(--tur);border-radius:var(--r);padding:22px 24px;max-width:680px;box-shadow:var(--shadow)}
+.cert{position:relative;background:var(--panel);border:1px solid var(--line2);border-radius:18px;padding:24px 26px;max-width:680px;box-shadow:var(--shadow);background-image:repeating-linear-gradient(135deg,transparent 0 14px,color-mix(in srgb,var(--tur) 6%,transparent) 14px 15px)}
 .cert .rows>div{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px dashed var(--line)}
 .cert .rows>div>span:first-child{color:var(--mut);flex:none}
 .cert .rows>div>span:last-child{text-align:right}
@@ -138,9 +158,9 @@ textarea{min-height:90px;resize:vertical}
 .ladder div{padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px;color:var(--mut);background:var(--panel2)}
 .ladder div b{display:block;font-size:15px}
 .ladder div.on{background:var(--okwash);color:var(--ok);border-color:var(--ok)}
-.state{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;padding:16px 18px;border-radius:var(--r);margin-bottom:14px;border:1px solid transparent}
+.state{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;padding:16px 18px;border-radius:var(--r);margin-bottom:14px}
 .state b{font:800 26px/1.1 var(--head)}
-.state.ok{background:var(--okwash);color:var(--ok);border-color:color-mix(in srgb,var(--ok) 30%,transparent)}.state.mid{background:var(--turwash);color:var(--turdeep);border-color:color-mix(in srgb,var(--tur) 40%,transparent)}.state.no{background:var(--redwash);color:var(--red);border-color:color-mix(in srgb,var(--red) 30%,transparent)}
+.state.ok{background:var(--okwash);color:var(--ok)}.state.mid{background:var(--turwash);color:var(--turdeep)}.state.no{background:var(--redwash);color:var(--red)}
 .steps{list-style:none;padding:0;margin:0}
 .steps li{padding:9px 0 9px 30px;position:relative;border-bottom:1px dashed var(--line);color:var(--mut)}
 .steps li:before{content:"";position:absolute;left:4px;top:14px;width:12px;height:12px;border-radius:50%;border:2px solid var(--line2)}
@@ -156,121 +176,102 @@ textarea{min-height:90px;resize:vertical}
 .seg{display:inline-flex;border:1.5px solid var(--line2);border-radius:10px;overflow:hidden;background:var(--panel2)}
 .seg button{border:0;background:transparent;padding:9px 14px;cursor:pointer;font-weight:600;min-height:42px;color:var(--mut)}
 .seg button.on{background:var(--ink);color:var(--bg)}
-footer{font-size:14px;color:var(--mut);padding-bottom:40px;border-top:1px solid var(--line);padding-top:18px}
 
-/* overview (front door) */
-.bleed{margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw)}
-.in{max-width:1240px;margin:0 auto;padding-left:max(16px,4vw);padding-right:max(16px,4vw)}
-.hero{position:relative;margin-top:-26px;padding:56px 0 64px;overflow:hidden;
-  background:radial-gradient(50% 70% at 85% 40%,var(--glow),transparent 70%),radial-gradient(40% 60% at -5% 105%,color-mix(in srgb,var(--glow) 55%,transparent),transparent 70%)}
-.hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:56px 56px;opacity:.45;-webkit-mask-image:radial-gradient(70% 70% at 60% 30%,#000,transparent 75%);mask-image:radial-gradient(70% 70% at 60% 30%,#000,transparent 75%);pointer-events:none}
-.hero .in{position:relative;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:48px;align-items:center}
-.kicker{display:inline-flex;align-items:center;gap:10px;font:500 13px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--turdeep);background:var(--panel);border:1px solid var(--line);padding:8px 14px;border-radius:999px;margin:0 0 22px;box-shadow:var(--shadow)}
-.pulse{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 var(--ok);animation:pulse 2s infinite;flex:none}
-@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ok) 60%,transparent)}100%{box-shadow:0 0 0 10px transparent}}
-.display{font:800 clamp(40px,6.2vw,76px)/.98 var(--head);letter-spacing:-.035em;margin:0 0 14px}
-.hl{background:linear-gradient(transparent 60%,color-mix(in srgb,var(--tur) 55%,transparent) 0);padding:0 .06em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-[data-theme=dark] .hl{background:none;color:var(--tur)}
-.bn{font:600 clamp(20px,2.4vw,26px)/1.4 'Noto Sans Bengali',sans-serif;color:var(--turdeep);margin:0 0 14px}
-.lead{font-size:clamp(17px,1.6vw,19px);color:var(--mut);max-width:56ch;margin:0}
-.hero .acts{margin-top:28px}
-.hero .note{margin-top:14px}
-.pvs{display:grid;gap:14px}
-.pv{background:color-mix(in srgb,var(--panel) 90%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:18px;padding:16px 18px;box-shadow:var(--shadow);text-decoration:none;display:block;animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
-.pv:hover{border-color:var(--line2)}
-.pv:nth-child(2){margin-left:-40px;margin-right:40px;animation-delay:.12s}
-.pv:nth-child(3){margin-left:24px;animation-delay:.24s}
-.pv .h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.pv .k{font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
-.pv h3{font:700 18px/1.25 var(--head);margin:6px 0 2px}
-.pv .fig{min-height:130px;margin:6px 0 2px}
-.pv .qr{width:84px;height:84px;padding:4px}
-.pv .dots{display:flex;gap:6px;margin-top:8px}
-.pv .dots i{flex:1;height:6px;border-radius:3px;background:var(--range)}
-.pv .dots i.on{background:var(--ok)}
-@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
-.ticker{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--panel);overflow:hidden;padding:14px 0}
-.track{display:flex;gap:12px;padding-right:12px;width:max-content;animation:marq 45s linear infinite}
-.ticker:hover .track{animation-play-state:paused}
-.track span{font:500 14px/1 var(--mono);white-space:nowrap;padding:9px 14px;border:1px solid var(--line);border-radius:999px;background:var(--panel2);color:var(--ink)}
-.track span b{color:var(--turdeep);font-weight:500}
-@keyframes marq{to{transform:translateX(-50%)}}
-.sect{padding:64px 0 0}
-.sect-h{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:24px}
-.sect-h h2{font:800 clamp(28px,3.4vw,40px)/1.08 var(--head);letter-spacing:-.025em;margin:0;max-width:22ch}
-.sect-h p{margin:0;color:var(--mut);max-width:46ch}
-.eyebrow{font:500 13px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--turdeep);margin:0 0 12px}
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-.kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--shadow);text-decoration:none;display:block}
-.kpi b{display:block;font:800 clamp(36px,4vw,52px)/1 var(--head);letter-spacing:-.03em}
-.kpi span{display:block;margin-top:8px;color:var(--mut);font-size:15px}
-.kpi.a b{color:var(--turdeep)}.kpi.r b{color:var(--red)}.kpi.g b{color:var(--ok)}
-.dossier{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;counter-reset:st}
-.doc{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:22px 20px 20px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px;overflow:hidden}
-.doc::after{content:attr(data-n);position:absolute;right:16px;bottom:-10px;font:800 88px/1 var(--head);color:var(--range);letter-spacing:-.04em;pointer-events:none}
-.doc .k{font:500 12px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--turdeep);position:relative}
-.doc h3{font:700 22px/1.15 var(--head);position:relative}
-.doc p{margin:0;color:var(--mut);font-size:15px;position:relative}
-.doc a{margin-top:auto;font-weight:600;text-decoration:none;color:var(--ink);position:relative}
-.doc a:hover{text-decoration:underline}
-.checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.chk{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--shadow);display:grid;grid-template-columns:48px minmax(0,1fr);gap:16px;align-items:start}
-.chk .ico{width:48px;height:48px;border-radius:12px;background:var(--turwash);color:var(--turdeep);display:grid;place-items:center}
-.chk h3{font:700 19px/1.2 var(--head);margin-bottom:4px}
-.chk p{margin:0;color:var(--mut);font-size:15px}
-.chk .m{display:inline-block;margin-top:10px;font:500 13px/1.3 var(--mono);color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:5px 9px}
-.roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.role{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:22px;box-shadow:var(--shadow);text-decoration:none;display:flex;flex-direction:column;gap:8px;transition:transform .15s,border-color .15s}
-.role:hover{transform:translateY(-3px);border-color:var(--line2)}
-.role .k{font:500 12px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
-.role h3{font:700 22px/1.15 var(--head)}
-.role p{margin:0;color:var(--mut);font-size:15px}
-.role .go{margin-top:auto;padding-top:8px;font-weight:600}
-.cta{margin-top:72px;background:#15120D;color:#F4EFE4;position:relative;overflow:hidden;border-radius:24px;padding:48px clamp(20px,5vw,56px)}
-.cta::before{content:"";position:absolute;right:-10%;top:-60%;width:60%;height:200%;background:radial-gradient(closest-side,rgba(242,178,27,.35),transparent);pointer-events:none}
-.cta h2{position:relative;font:800 clamp(28px,3.6vw,44px)/1.05 var(--head);letter-spacing:-.025em;margin:0 0 10px;max-width:20ch}
-.cta p{position:relative;color:#CFC6B4;max-width:58ch;margin:0}
-.cta .acts{position:relative;margin-top:24px}
-.cta .btn.sec{color:#F4EFE4;border-color:#5A5040}
-.cta .btn.sec:hover{border-color:#F4EFE4}
+/* today: the journey strip, the board of lot tickets, the activity feed */
+.journey{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);margin:4px 0 26px;overflow:hidden}
+.journey a{display:flex;gap:12px;align-items:flex-start;padding:16px 18px;text-decoration:none;border-right:1px solid var(--line);position:relative}
+.journey a:last-child{border-right:0}
+.journey a:hover{background:var(--panel2)}
+.journey .n{width:30px;height:30px;border-radius:50%;background:var(--turwash);color:var(--turdeep);font:800 15px/30px var(--head);text-align:center;flex:none}
+.journey b{display:block;font:700 16px/1.25 var(--head)}
+.journey span{display:block;font-size:14px;color:var(--mut);margin-top:2px}
+.board{display:grid;grid-template-columns:repeat(4,minmax(232px,1fr));gap:14px;overflow-x:auto;padding-bottom:6px}
+.col{background:var(--panel2);border:1px solid var(--line);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.col-h{display:flex;align-items:center;gap:8px;padding:4px 4px 2px}
+.col-h h2{font-size:16px;margin:0}
+.col-h .dot{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.col-h .cnt{margin-left:auto;font:600 13px/1 var(--mono);color:var(--mut);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 9px}
+.col .empty{border:1.5px dashed var(--line2);border-radius:14px;padding:18px 12px;text-align:center;color:var(--mut);font-size:14px}
+.col .more{font-size:14px;font-weight:600;text-decoration:none;padding:4px 6px;color:var(--ink)}
+.col .more:hover{text-decoration:underline}
+.ticket{display:block;position:relative;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px 10px;text-decoration:none;box-shadow:var(--shadow);transition:transform .15s,border-color .15s}
+.ticket:hover{transform:translateY(-2px);border-color:var(--line2)}
+.t-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.t-top b{font:600 15px/1 var(--mono)}
+.prod{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mut)}
+.prod::before{content:"";width:9px;height:9px;border-radius:3px;background:var(--tur)}
+.prod.p-honey::before{background:var(--honey)}
+.t-sup{font-size:14px;color:var(--mut);margin-top:4px}
+.spk{display:block;width:100%;height:34px;margin:8px 0 6px}
+.t-ai{font-size:15px;font-weight:600;line-height:1.35}
+.cut{position:relative;border-top:1.5px dashed var(--line2);margin:10px -14px 9px}
+.cut::before,.cut::after{content:"";position:absolute;top:-8px;width:14px;height:14px;border-radius:50%;background:var(--panel2)}
+.cut::before{left:-8px}.cut::after{right:-8px}
+.t-foot{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.t-foot .note{font-size:13px;white-space:nowrap}
+.ticket .chip{font-size:12px;padding:3px 8px}
+.feed{list-style:none;margin:0;padding:0}
+.feed li{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.feed li:last-child{border-bottom:0}
+.feed time{color:var(--mut);font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.feed a{font-family:var(--mono);font-size:14px;font-weight:500}
+.watch{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:6px 14px;align-items:center;padding:9px 0;border-bottom:1px dashed var(--line)}
+.watch:last-child{border-bottom:0}
+.watch span{font-size:14px;color:var(--mut)}
 
-@media(max-width:1100px){.who{display:none}}
-@media(max-width:1000px){.pass{grid-template-columns:repeat(3,minmax(0,1fr))}.labs{grid-template-columns:repeat(3,minmax(0,1fr))}.dossier,.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.hero .in{grid-template-columns:minmax(0,1fr)}.pv:nth-child(2),.pv:nth-child(3){margin-left:0;margin-right:0}}
-@media(max-width:860px){.g2,.g2e,.g3,.checks,.roles{grid-template-columns:minmax(0,1fr)}.bar{flex-wrap:wrap}nav{order:3;flex-basis:100%;margin:0 -4px}}
-@media(max-width:600px){nav a{padding:8px 10px;font-size:14px}.pass{grid-template-columns:repeat(2,minmax(0,1fr))}.labs{grid-template-columns:repeat(2,minmax(0,1fr))}.ladder{grid-template-columns:minmax(0,1fr)}.fig{min-height:260px}.pv .fig{min-height:120px}table{font-size:13px}.dossier,.kpis{grid-template-columns:minmax(0,1fr)}.hero{padding:36px 0 44px}.sect{padding-top:48px}.stack thead{display:none}.scroll:has(.stack){background:transparent;border:0;box-shadow:none}.stack tr{display:grid;padding:12px 14px;margin-bottom:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
+@media(max-width:1180px){.pass{grid-template-columns:repeat(3,minmax(0,1fr))}.stamp:nth-child(3){border-right:0}.stamp:nth-child(-n+3){border-bottom:1px dashed var(--line2)}.labs{grid-template-columns:repeat(3,minmax(0,1fr))}.journey{grid-template-columns:repeat(2,minmax(0,1fr))}.journey a:nth-child(2){border-right:0}.journey a:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+@media(max-width:980px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  .side{position:fixed;left:0;top:0;bottom:0;width:286px;z-index:50;transform:translateX(-105%);transition:transform .25s ease;box-shadow:0 0 40px rgba(0,0,0,.4)}
+  body.nav-open .side{transform:none}
+  body.nav-open .scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:40}
+  .mbar{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:30;background:var(--side);color:var(--sidetxt);padding:10px 14px}
+  .mbar .brand b{font-size:19px}.mbar .mark{width:32px;height:32px}
+  .mbar button{width:42px;height:42px;border-radius:10px;border:1px solid var(--sideline);background:transparent;color:var(--sidetxt);display:grid;place-items:center;cursor:pointer}
+  .mbar .pill{margin-left:auto;font:500 12px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#1B1A17;background:var(--tur);border-radius:999px;padding:6px 9px}
+  .main{padding-top:22px}
+}
+@media(max-width:860px){.g2,.g2e,.g3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.pass{grid-template-columns:repeat(2,minmax(0,1fr))}.stamp{border-right:1px dashed var(--line2)!important;border-bottom:1px dashed var(--line2)}.stamp:nth-child(2n){border-right:0!important}.labs{grid-template-columns:repeat(2,minmax(0,1fr))}.ladder{grid-template-columns:minmax(0,1fr)}.fig{min-height:260px}table{font-size:13px}.journey{grid-template-columns:minmax(0,1fr)}.journey a{border-right:0!important;border-bottom:1px solid var(--line)}.journey a:last-child{border-bottom:0}.board{grid-template-columns:repeat(4,minmax(78vw,1fr));scroll-snap-type:x mandatory}.col{scroll-snap-align:start}.stack thead{display:none}.scroll:has(.stack){background:transparent;border:0;box-shadow:none}.stack tr{display:grid;padding:12px 14px;margin-bottom:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<header class="top">
-  <div class="wrap bar">
-    <a class="brand" href="#home"><span class="mark"><svg width="22" height="22" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11" fill="none" stroke="#15120D" stroke-width="2.5" stroke-dasharray="3 2"/><path d="M8 13.5l3.4 3.4L18.5 9" fill="none" stroke="#15120D" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>PureProof</a>
-    <nav id="nav" aria-label="Screens">
-      <a href="#home" data-v="home">Overview</a>
-      <a href="#lots" data-v="lots">Lots</a>
-      <a href="#new" data-v="new">New scan</a>
-      <a href="#verify" data-v="verify">Verify</a>
-      <a href="#arrivals" data-v="arrivals">Arrivals</a>
-      <a href="#suppliers" data-v="suppliers">Suppliers</a>
-      <a href="#labs" data-v="labs">Labs and models</a>
-    </nav>
-    <div class="tools">
-      <span class="who"><i></i>QC lab, Dhaka plant</span>
-      <button type="button" class="icon-btn" id="theme" aria-label="Switch to dark mode" title="Switch between light and dark mode">
-        <svg class="i-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-        <svg class="i-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-      </button>
+<div class="shell">
+<aside class="side" id="side" aria-label="PureProof menu">
+  <a class="brand" href="#today"><span class="mark"><svg width="22" height="22" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11" fill="none" stroke="#1B1A17" stroke-width="2.5" stroke-dasharray="3 2"/><path d="M8 13.5l3.4 3.4L18.5 9" fill="none" stroke="#1B1A17" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>PureProof</b><small>Scan it. Sign it. Prove it.</small></span></a>
+  <nav id="nav" aria-label="Screens">
+    <a href="#today" data-v="today"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="7" height="16" rx="2"/><rect x="14" y="4" width="7" height="10" rx="2"/></svg>Today</a>
+    <p class="grp">QC lab</p>
+    <a href="#new" data-v="new"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/></svg>New scan</a>
+    <a href="#lots" data-v="lots"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>Lots<span class="badge" id="bLots"></span></a>
+    <a href="#suppliers" data-v="suppliers"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21V9l9-6 9 6v12"/><path d="M9 21v-7h6v7"/></svg>Suppliers</a>
+    <p class="grp">Shops and buyers</p>
+    <a href="#arrivals" data-v="arrivals"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h13v10H1zM14 11h4l3 3v3h-7"/><circle cx="5.5" cy="18.5" r="1.5"/><circle cx="17.5" cy="18.5" r="1.5"/></svg>Arrivals</a>
+    <a href="#verify" data-v="verify"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>Verify a certificate</a>
+    <p class="grp">Behind the checks</p>
+    <a href="#labs" data-v="labs"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="4" cy="6" r="2"/><circle cx="20" cy="6" r="2"/><circle cx="4" cy="18" r="2"/><circle cx="20" cy="18" r="2"/><path d="M6 7l4 3M18 7l-4 3M6 17l4-3M18 17l-4-3"/></svg>Labs and models</a>
+  </nav>
+  <div class="side-foot">
+    <div class="themes" role="group" aria-label="Colour theme">
+      <button type="button" data-set-theme="light"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Light</button>
+      <button type="button" data-set-theme="dark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>Dark</button>
     </div>
+    <div class="mock"><b>Round 1 mockup</b>Runs only in this browser on sample data. There is no backend, database or AI code yet, as the Aethermind 2026 rules require.<button type="button" id="reset">Reset the demo</button></div>
   </div>
-</header>
-<div class="wrap"><div class="notice"><span class="tag">Round 1 mockup</span><span>It runs only in your browser. There is no backend, database or AI code yet, as the Aethermind 2026 rules require. Lots, suppliers and AI results are illustrative sample data, saved on this device.</span><button type="button" id="reset">Reset the demo</button></div></div>
-<main class="wrap" id="app"><p>Loading the demo…</p></main>
-<footer class="wrap">PureProof · Aethermind 2026 · Track 2.3, Daily Goods (FMCG) and Retail · SDG target 2.1. In the build, AI checks are trained on public, labelled research data: turmeric with 0–9% wheat flour (Mendeley, CC BY 4.0), UK honey SORS (Cranfield, CC BY-ND 4.0), Quadram Institute repeat measurements and milk NIR (Mendeley, CC BY 4.0). See DATASETS.md.</footer>
+</aside>
+<div class="scrim" id="scrim"></div>
+<div>
+  <header class="mbar"><button type="button" id="menu" aria-label="Open the menu" aria-expanded="false" aria-controls="side"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><a class="brand" href="#today"><span class="mark"><svg width="22" height="22" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11" fill="none" stroke="#1B1A17" stroke-width="2.5" stroke-dasharray="3 2"/><path d="M8 13.5l3.4 3.4L18.5 9" fill="none" stroke="#1B1A17" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>PureProof</b></a><span class="pill">Mockup</span></header>
+  <main class="main" id="app"><p>Loading the demo…</p></main>
+  <footer class="main foot"><p>PureProof · Aethermind 2026 · Track 2.3, Daily Goods (FMCG) and Retail · SDG target 2.1. In the build, AI checks are trained on public, labelled research data: turmeric with 0–9% wheat flour (Mendeley, CC BY 4.0), UK honey SORS (Cranfield, CC BY-ND 4.0), Quadram Institute repeat measurements and milk NIR (Mendeley, CC BY 4.0). See DATASETS.md.</p></footer>
+</div>
+</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
 {
-const KEY='pureproof-r1-demo', VER=3;
+const KEY='pureproof-r1-demo', VER=4;
 const app=document.getElementById('app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -368,7 +369,7 @@ async function scan({product,supplier,instr,claim,sample,at}){
   S.lots.push(l);
   const r=results(l);
   l.status=r.copy?'review':(r.found||r.out)?'flag':'ready';l.flaggedByAI=l.status!=='ready';
-  ev(l,at,`Scan sealed on ${instr} (${hsh.alg} fingerprint ${hsh.h.slice(0,8)}…)`);
+  ev(l,at,`Scan sealed on ${instr}`);
   ev(l,at,`AI checks done: ${aiShort(l)}`);
   return l;
 }
@@ -509,7 +510,7 @@ function vLot(id){
   const evc=(n,x)=>`<div class="ev ${x.st}"><div class="h"><b>${n}</b><span class="chip ${x.st==='bad'?'c-no':x.st==='mid'?'c-mid':'c-ok'}">${x.chip}</span></div><p>${esc(x.text)}</p></div>`;
   const ins=S.instruments.find(i=>i.id===l.instr),ref=ins&&ins.refs.filter(x=>x.at<=l.at).pop();
   return `${UI.flash?`<div class="flash ${UI.flash.no?'no':''}">${esc(UI.flash.t)}</div>`:''}
-  <h1>Lot ${esc(l.id)} · ${P.name}</h1>
+  <div class="titlerow"><h1>Lot ${esc(l.id)} · ${P.name}</h1>${lotStamp(l)}</div>
   <p class="lede">${esc(l.supplier)} · ${esc(l.instr)}, ${P.tech} · scanned ${when(l.at)}. Supplier's claim: "${esc(l.claim)}".</p>
   ${passport(l)}
   <div class="g2">
@@ -526,8 +527,8 @@ function vLot(id){
     <div class="card"><h2>Seal</h2><div class="kv">
       <span>Instrument</span><span>${esc(l.instr)}, QC lab</span>
       <span>Captured</span><span class="num">${day(l.at)}, ${hm(l.at)}</span>
-      <span>Fingerprint</span><span class="mono">${esc(l.hash)}</span>
-      <span>Method</span><span>${esc(l.alg)} of the scan file, computed at capture</span>
+      <span>Fingerprint</span><span class="mono" title="${esc(l.hash)}">${esc(l.hash.slice(0,12))}…${esc(l.hash.slice(-6))}</span>
+      <span>Method</span><span>Locked when the scan was taken: change one byte of the file and it no longer matches</span>
       <span>Instrument health</span><span>${ref?`Reference scan ${when(ref.at)}: ${health(ref.drift)[0].toLowerCase()}`:'No reference scan yet'}</span></div>
       <h2 class="mt">History</h2><ul class="log">${l.events.slice().reverse().map(e=>`<li><time>${when(e.at)}</time><span>${esc(e.text)}</span></li>`).join('')}</ul>
     </div>
@@ -575,7 +576,7 @@ function vNew(){
 
 function certCard(c){
   return `<div class="cert"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start">
-    <div><h2 style="margin:0">Verified scan certificate</h2><div class="note">PureProof ID <b class="num">${esc(c.id)}</b></div></div>${verdict(c)[2]}</div>
+    <div><h2 style="margin:0">Verified scan certificate</h2><div class="note">PureProof ID <b class="num">${esc(c.id)}</b></div></div>${(v=>`<span class="rstamp ${c.rescans.some(x=>!x.match)?'no':v[0]}">${v[1]}</span>`)(verdict(c))}</div>
     <div class="rows mt">${FIELDS.slice(1).map(([k,n])=>`<div><span>${n}</span><span>${esc(c[k])}</span></div>`).join('')}
     <div><span>Trust level</span><span><b>${LEVEL[c.level]}</b></span></div>${c.notes.map(n=>`<div><span>Note</span><span>${esc(n)}</span></div>`).join('')}</div>
     <div class="qrrow"><div class="qr" id="qr" aria-label="QR code that opens the verify page for this certificate"></div>
@@ -608,7 +609,7 @@ function verifyId(id){
   if(!c)return `<div class="state no"><b>Not found</b><span>No certificate with the ID ${esc(id)} exists.</span></div><p class="note">Check the ID under the QR code. If it is right, the certificate may be fake.</p>`;
   const [cl,t]=verdict(c);
   return `<div class="state ${cl}"><b>${t}</b><span class="num">${esc(c.id)}</span></div><div class="g2"><div>${certCard(c).replace('id="qr"','id="qr2"')}</div>
-  <div class="card"><h2>What was checked</h2><ul><li>Certificate record found; fingerprint ${esc(c.fp.slice(0,16))} matches its fields</li><li>The scan behind it was sealed at capture (${esc(lot(c.lot).alg)})</li><li>${lot(c.lot).copyOf?'The scan was flagged as a copy and overridden':'The scan is not a copy of an earlier sealed scan'}</li>
+  <div class="card"><h2>What was checked</h2><ul><li>Certificate record found; fingerprint ${esc(c.fp.slice(0,16))} matches its fields</li><li>The scan behind it was sealed the moment it was taken</li><li>${lot(c.lot).copyOf?'The scan was flagged as a copy and overridden':'The scan is not a copy of an earlier sealed scan'}</li>
   ${c.rescans.map(x=>`<li>Arrival re-scan ${when(x.at)} by ${esc(x.by)}: <b>${x.match?'matched':'did not match'}</b></li>`).join('')}</ul>${ladder(c.level)}</div></div>`;
 }
 async function verifyText(t){
@@ -704,91 +705,57 @@ function drawFL(){
     s+=line(FL.pooled,'var(--mut)',2,'6 4',20)+line(f,'var(--ink)',3,null,R)+line(FL.alone,'var(--tur)',2.2,null,R);svg.innerHTML=s});
 }
 
-/* ---------- overview (front door), every number read live from this demo's data ---------- */
-const TICK=[['Turmeric','ATR-FTIR'],['Honey','SORS Raman through the jar'],['Milk','8-band NIR'],['Seal','SHA-256 at capture'],['Certificates','signed, with QR'],['Verify','no account needed'],['Unknown fraud','DD-SIMCA'],['Ranges','split conformal 90%'],['Labs','federated learning'],['Suppliers','risk-based sampling'],['Instruments','daily drift check'],['Lab results','become training labels']];
-const ICO={
-  flask:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6L4.5 18.5A2 2 0 0 0 6.2 21.5h11.6a2 2 0 0 0 1.7-3L14 9V3"/><path d="M7 15h10"/></svg>',
-  radar:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12l6-6"/></svg>',
-  copy:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>',
-  doc:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>'};
-function homePicks(){
-  const certs=Object.values(S.certs);
-  const fl=S.lots.filter(l=>l.flaggedByAI&&!l.copyOf&&ADULT[SAMPLES[l.eff].kind]).sort((a,b)=>b.at-a.at)[0]||S.lots.slice().sort((a,b)=>b.at-a.at)[0];
-  const good=certs.filter(c=>!c.rescans.some(x=>!x.match)&&c.overrides==='None').sort((a,b)=>b.level-a.level||b.issued-a.issued)[0]||certs[0];
-  const rs=certs.flatMap(c=>c.rescans.map(x=>({c,x}))).sort((a,b)=>b.x.at-a.x.at)[0];
-  return {fl,good,rs};
+/* ---------- today: every lot as a ticket on its journey, all read from the shared demo state ---------- */
+function sparkSvg(l){
+  const P=PRODUCTS[l.product],s=SAMPLES[l.eff],f=specFn(l.product,s.kind,s.pct,l.seed),n=72,ys=[];let mx=0;
+  for(let i=0;i<=n;i++){const y=f(P.from+(P.to-P.from)*i/n);ys.push(y);if(y>mx)mx=y}
+  const d=ys.map((y,i)=>(i?'L':'M')+(i*200/n).toFixed(1)+','+(34-y/mx*31).toFixed(1)).join('');
+  return `<svg class="spk" viewBox="0 0 200 36" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="none" stroke="${l.flaggedByAI?'var(--red)':'var(--ok)'}" stroke-width="1.8" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
 }
-function vHome(){
-  const certs=Object.values(S.certs),cnt=(...st)=>S.lots.filter(l=>st.includes(l.status)).length;
-  const need=cnt('flag','review','ready'),flagged=S.lots.filter(l=>l.flaggedByAI).length;
-  const mism=certs.reduce((n,c)=>n+c.rescans.filter(x=>!x.match).length,0),copies=S.lots.filter(l=>l.copyOf).length;
-  const {fl,good,rs}=homePicks(),r=fl&&results(fl);
-  const nextLot=S.lots.filter(l=>['flag','review','ready'].includes(l.status)).sort((a,b)=>b.at-a.at)[0];
-  const tick=TICK.map(([a,b])=>`<span><b>${a}</b> · ${b}</span>`).join('');
-  return `<section class="hero bleed"><div class="in">
-  <div>
-    <p class="kicker"><span class="pulse"></span>Aethermind 2026 · Daily goods and retail</p>
-    <h1 class="display">Proof it’s pure, <span class="hl">before it reaches a plate.</span></h1>
-    <p class="bn" lang="bn">খাঁটি কি না, স্ক্যানেই প্রমাণ।</p>
-    <p class="lead">PureProof seals every food scan the moment it’s taken, runs four AI checks for adulteration and fraud, and turns a person’s sign-off into a certificate anyone can check with a phone.</p>
-    <div class="acts"><a class="btn acc lg" href="#new">Scan a lot</a><a class="btn sec lg" href="#verify">Verify a certificate</a></div>
-    <p class="note">Interactive Round 1 mockup: it runs in your browser on sample data.</p>
-  </div>
-  <div class="pvs" aria-label="Live preview from this demo">
-    ${fl?`<a class="pv" href="#lot-${esc(fl.id)}"><div class="h"><span class="k">Lot ${esc(fl.id)} · ${PRODUCTS[fl.product].name}</span>${chip(fl.status)}</div>
-      <h3>${esc(aiShort(fl))}</h3><div class="fig"><svg id="hSpec" role="img" aria-label="Spectrum of lot ${esc(fl.id)} against the genuine range"></svg></div>
-      <div class="note">${esc(r.adult.text)}</div></a>`:''}
-    ${good?`<a class="pv" href="#verify-${esc(good.id)}"><div style="display:flex;gap:14px;align-items:center"><div class="qr" id="hQr" aria-label="QR code for certificate ${esc(good.id)}"></div>
-      <div style="flex:1"><div class="h"><span class="k">Certificate</span>${verdict(good)[2]}</div><h3 class="num">${esc(good.id)}</h3><div class="note">${esc(good.product)} · ${LEVEL[good.level]}</div>
-      <div class="dots" aria-label="Trust level ${good.level} of 3">${[1,2,3].map(i=>`<i class="${good.level>=i?'on':''}"></i>`).join('')}</div></div></div></a>`:''}
-    ${rs?`<a class="pv" href="#arrivals"><div class="h"><span class="k">Arrival re-scan · ${when(rs.x.at)}</span><span class="chip ${rs.x.match?'c-ok':'c-no'}">${rs.x.match?'Matched':'Did not match'}</span></div>
-      <h3>${rs.x.match?'The pack that arrived is the pack that was certified':'A different batch arrived: delivery held'}</h3><div class="note">${esc(rs.c.id)} · ${rs.x.ratio}× the batch limit</div></a>`:''}
-  </div>
-  </div></section>
-  <div class="ticker bleed" role="region" aria-label="What PureProof covers"><div class="track">${tick}${tick.replace(/<span>/g,'<span aria-hidden="true">')}</div></div>
-
-  <section class="sect"><div class="sect-h"><div><p class="eyebrow">Live from this demo</p><h2>Counted live from the lots on this device</h2></div><p>Scan a lot, sign it or re-scan it on arrival, and these figures change.</p></div>
-  <div class="kpis">
-    <a class="kpi" href="#lots"><b class="num">${S.lots.length}</b><span>lots scanned and sealed</span></a>
-    <a class="kpi r" href="#lots"><b class="num">${flagged}</b><span>flagged by AI, ${copies} of them copied scans</span></a>
-    <a class="kpi g" href="#verify"><b class="num">${certs.length}</b><span>certificates issued</span></a>
-    <a class="kpi a" href="#arrivals"><b class="num">${mism}</b><span>swapped or diluted batches caught on arrival</span></a>
-  </div></section>
-
-  <section class="sect"><div class="sect-h"><div><p class="eyebrow">How it works</p><h2>From the lab bench to the shop shelf in four steps</h2></div><p>The AI never decides alone: a person signs every lot, and every override is on the record.</p></div>
-  <div class="dossier">
-    <div class="doc" data-n="I"><span class="k">Step 01 · Seal</span><h3>Fingerprint the scan</h3><p>The scan file is fingerprinted the instant it’s captured, so it can’t be swapped or re-used later.</p><a href="#new">Scan a lot →</a></div>
-    <div class="doc" data-n="II"><span class="k">Step 02 · Check</span><h3>Run four AI checks</h3><p>Adulteration with a 90% range, unknown fraud, copied scans, and the supplier’s own claim.</p><a href="#lots">See flagged lots →</a></div>
-    <div class="doc" data-n="III"><span class="k">Step 03 · Sign</span><h3>A person decides</h3><p>A QA officer approves, holds for the lab, or overrides with a written reason that travels with the certificate.</p><a href="${nextLot?'#lot-'+esc(nextLot.id):'#lots'}">${nextLot?`Decide lot ${esc(nextLot.id)} →`:'Open the lots →'}</a></div>
-    <div class="doc" data-n="IV"><span class="k">Step 04 · Verify</span><h3>Anyone can check it</h3><p>Buyers scan the QR code; shops re-scan on arrival. Trust rises from Self-checked to Lab-confirmed.</p><a href="#arrivals">Re-scan on arrival →</a></div>
-  </div></section>
-
-  <section class="sect"><div class="sect-h"><div><p class="eyebrow">Four checks on every scan</p><h2>What the AI looks for</h2></div><p>Each check explains itself: the lot screen highlights the spectral bands that drove a flag.</p></div>
-  <div class="checks">
-    <div class="chk"><span class="ico">${ICO.flask}</span><div><h3>Adulteration</h3><p>Known fillers, such as wheat flour in turmeric and rice or beet syrup in honey, with how much and a 90% range.</p><span class="m">Build: TabPFN v2 · PLS-DA</span></div></div>
-    <div class="chk"><span class="ico">${ICO.radar}</span><div><h3>Unknown fraud</h3><p>Anything that looks unlike every genuine sample, including additives the model was never trained on.</p><span class="m">Build: DD-SIMCA one-class model</span></div></div>
-    <div class="chk"><span class="ico">${ICO.copy}</span><div><h3>Real scan</h3><p>A clean old scan re-saved and passed off as new. Real repeats share chemistry but not noise; a copy shares both.</p><span class="m">Build: derivative + noise correlation</span></div></div>
-    <div class="chk"><span class="ico">${ICO.doc}</span><div><h3>Claim match</h3><p>Paperwork that says “100% pure” when the scan says otherwise, or a claim the scan can’t back.</p><span class="m">Build: LLM reads, fixed rules decide</span></div></div>
-  </div></section>
-
-  <section class="sect"><div class="sect-h"><div><p class="eyebrow">Who uses it</p><h2>One record, three people who need to trust it</h2></div></div>
-  <div class="roles">
-    <a class="role" href="#lots"><span class="k">QC lab</span><h3>Decide every incoming lot</h3><p>${need?`${need} lot${need>1?'s':''} waiting for a decision right now.`:'Every lot has a decision.'} Suppliers who fail get sampled harder.</p><span class="go">Open the lots →</span></a>
-    <a class="role" href="#arrivals"><span class="k">Supershop warehouse</span><h3>Check what actually arrived</h3><p>Re-scan one pack on delivery. A swapped or diluted batch fails against the certified scan.</p><span class="go">Re-scan a delivery →</span></a>
-    <a class="role" href="#verify"><span class="k">Buyers and inspectors</span><h3>Check a certificate in seconds</h3><p>Scan the QR code or paste the text. Change one word and it fails, showing exactly what was edited.</p><span class="go">Verify a certificate →</span></a>
-  </div></section>
-
-  <section class="cta"><h2>Watch a fake scan get caught.</h2><p>On the New scan screen, pick “Re-saved copy of an earlier lot’s scan”. The real-scan check finds the lot it was copied from, and the lot can’t be certified.</p>
-  <div class="acts"><a class="btn acc lg" href="#new">Try it now</a><a class="btn sec lg" href="#labs">See labs and models</a></div></section>`;
+function ticket(l){
+  const c=l.cert&&S.certs[l.cert];
+  return `<a class="ticket" href="#lot-${esc(l.id)}"><div class="t-top"><b>${esc(l.id)}</b><span class="prod p-${l.product}">${PRODUCTS[l.product].name}</span></div>
+  <div class="t-sup">${esc(l.supplier)}</div>${sparkSvg(l)}<div class="t-ai">${esc(aiShort(l))}</div><div class="cut"></div>
+  <div class="t-foot">${chip(l.status)}<span class="note num">${c?LEVEL[c.level]:when(l.at)}</span></div></a>`;
 }
+function vToday(){
+  const certs=Object.values(S.certs),need=S.lots.filter(l=>['flag','review','ready'].includes(l.status));
+  const flagged=S.lots.filter(l=>l.flaggedByAI).length,mism=certs.reduce((n,c)=>n+c.rescans.filter(x=>!x.match).length,0);
+  const next=need.slice().sort((a,b)=>b.at-a.at)[0];
+  const COLS=[['Needs a decision','var(--tur)',l=>['flag','review','ready'].includes(l.status),'action'],
+    ['With the lab','var(--honey)',l=>l.status==='held','held'],
+    ['Certified','var(--ok)',l=>l.status==='certified','done'],
+    ['Stopped','var(--red)',l=>['rejected','void'].includes(l.status),'all']];
+  const feed=S.lots.flatMap(l=>l.events.map(e=>({l,e}))).sort((a,b)=>b.e.at-a.e.at).slice(0,7);
+  const watch=supplierStats().slice(0,4);
+  return `<div class="titlerow"><div><p class="crumb">Today · QC lab, Dhaka plant</p><h1>Every lot, from scan to certificate</h1></div>
+    <div class="acts" style="margin-top:6px"><a class="btn acc" href="#new">Scan a lot</a>${next?`<a class="btn sec" href="#lot-${esc(next.id)}">Decide ${esc(next.id)}</a>`:''}</div></div>
+  <p class="lede">So far: <b>${S.lots.length}</b> lots sealed, <b>${flagged}</b> flagged by the AI checks, <b>${certs.length}</b> certificates issued and <b>${mism}</b> bad ${mism===1?'delivery':'deliveries'} stopped on arrival. Open any ticket to see why.</p>
+  <nav class="journey" aria-label="How a lot moves through PureProof">
+    <a href="#new"><span class="n">1</span><span><b>Scan and seal</b><span>The scan is locked the moment it’s taken</span></span></a>
+    <a href="#lots"><span class="n">2</span><span><b>AI checks</b><span>Four checks flag anything suspicious</span></span></a>
+    <a href="${next?'#lot-'+esc(next.id):'#lots'}"><span class="n">3</span><span><b>A person signs</b><span>Approve, hold for the lab, or override with a reason</span></span></a>
+    <a href="#verify"><span class="n">4</span><span><b>Anyone verifies</b><span>QR check, and a re-scan when it arrives</span></span></a>
+  </nav>
+  <div class="board">${COLS.map(([t,c,fn,f])=>{const ls=S.lots.filter(fn).sort((a,b)=>b.at-a.at);
+    return `<section class="col" aria-label="${t}"><div class="col-h" style="--c:${c}"><span class="dot"></span><h2>${t}</h2><span class="cnt">${ls.length}</span></div>
+    ${ls.slice(0,3).map(ticket).join('')||'<div class="empty">Nothing here right now</div>'}
+    ${ls.length>3?`<a class="more" href="#lots" data-go-f="${f}">See all ${ls.length} →</a>`:''}</section>`}).join('')}</div>
+  <div class="g2 mt"><div class="card"><h2>What just happened</h2><ul class="feed">${feed.map(({l,e})=>`<li><time>${when(e.at)}</time><span><a href="#lot-${esc(l.id)}">${esc(l.id)}</a> ${esc(e.text)}</span></li>`).join('')}</ul></div>
+  <div class="card"><h2>Suppliers to watch</h2>${watch.map(s=>`<div class="watch"><div><b>${esc(s.name)}</b><span> · ${s.lots} lot${s.lots===1?'':'s'}</span><div><span class="chip ${s.plan[1]}" style="margin-top:6px">${s.plan[0].split(':')[0]} sampling</span></div></div><div><div class="num" style="text-align:right;font-weight:600">${Math.round(s.risk*100)}% risk</div><div class="meter"><i style="width:${Math.min(100,s.risk*200)}%;background:${s.risk>=0.35?'var(--red)':s.risk>=0.22?'var(--tur)':'var(--ok)'}"></i></div></div></div>`).join('')}
+  <div class="acts"><a class="btn sec" href="#suppliers">All scorecards</a></div></div></div>`;
+}
+function lotStamp(l){const c=l.cert&&S.certs[l.cert];
+  return l.status==='certified'?`<span class="rstamp ok">Certified · ${LEVEL[c.level]}</span>`:l.status==='rejected'?'<span class="rstamp no">Rejected</span>':l.status==='held'?'<span class="rstamp mid">Held for lab</span>':l.status==='void'?'<span class="rstamp no">Scan not usable</span>':''}
 
 /* ---------- router and events ---------- */
 function route(){
-  const h=decodeURIComponent((location.hash||'#home').slice(1));let v=h,arg=null;
+  const h=decodeURIComponent((location.hash||'#today').slice(1));let v=h,arg=null;
   for(const p of ['lot-','cert-','verify-'])if(h.startsWith(p)){v=p.slice(0,-1);arg=h.slice(p.length)}
-  const V={home:vHome,lots:vLots,new:vNew,lot:()=>vLot(arg),cert:()=>vCert(arg),verify:()=>vVerify(arg),arrivals:vArrivals,suppliers:vSuppliers,labs:vLabs};
-  if(!V[v])v='home';
-  const CR={lots:'QC console · Lots',new:'QC console · New scan',lot:'QC console · Lot',cert:'Certificate',verify:'Public · Verify',arrivals:'Supershop · Arrivals',suppliers:'QC console · Suppliers',labs:'Labs and models'};
+  const V={today:vToday,home:vToday,lots:vLots,new:vNew,lot:()=>vLot(arg),cert:()=>vCert(arg),verify:()=>vVerify(arg),arrivals:vArrivals,suppliers:vSuppliers,labs:vLabs};
+  if(!V[v])v='today';if(v==='home')v='today';
+  const CR={lots:'QC lab · Lots',new:'QC lab · New scan',lot:'QC lab · Lot',cert:'Certificate',verify:'Shops and buyers · Verify',arrivals:'Shops and buyers · Arrivals',suppliers:'QC lab · Suppliers',labs:'Behind the checks'};
+  const nb=S.lots.filter(l=>['flag','review','ready'].includes(l.status)).length;document.getElementById('bLots').textContent=nb||'';
   app.innerHTML=(CR[v]?`<p class="crumb">${CR[v]}</p>`:'')+V[v]();UI.flash=null;
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v||(v==='lot'&&a.dataset.v==='lots')||(v==='cert'&&a.dataset.v==='verify')));
   bind(v,arg);
@@ -798,9 +765,7 @@ function bind(v,arg){
   app.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{UI.filter=b.dataset.f;route()});
   app.querySelectorAll('tr[data-lot]').forEach(tr=>{const go=()=>{location.hash='lot-'+tr.dataset.lot};tr.onclick=go;tr.onkeydown=e=>{if(e.key==='Enter')go()}});
   app.querySelectorAll('[data-arr]').forEach(b=>b.onclick=()=>{UI.arrCert=b.dataset.arr;location.hash='arrivals'});
-  if(v==='home'){const {fl,good}=homePicks();
-    if(fl){const s=SAMPLES[fl.eff],f=specFn(fl.product,s.kind,s.pct,fl.seed);spec(document.getElementById('hSpec'),fl.product,[{f,c:fl.flaggedByAI?'var(--red)':'var(--ok)',w:2}],{f:BASE[fl.product],d:fl.product==='honey'?.035:.03},fl.flaggedByAI?REGION[s.kind]:null)}
-    if(good)qr(document.getElementById('hQr'),good.id)}
+  app.querySelectorAll('[data-go-f]').forEach(a=>a.onclick=()=>{UI.filter=a.dataset.goF});
   if(v==='lot'){
     const l=lot(arg);if(!l)return;const s=SAMPLES[l.eff],P=PRODUCTS[l.product],src=l.copyOf&&lot(l.copyOf);
     const f=specFn(l.product,s.kind,s.pct,l.seed);
@@ -862,11 +827,15 @@ let armed=null;
 document.getElementById('reset').onclick=async e=>{const b=e.currentTarget;
   if(!armed){b.textContent='Click again to reset';armed=setTimeout(()=>{armed=null;b.textContent='Reset the demo'},3000);return}
   clearTimeout(armed);armed=null;b.textContent='Reset the demo';try{localStorage.removeItem(KEY)}catch(x){}
-  Object.assign(UI,{filter:'action',lastRescan:null,arrCert:null,flRound:20});await seed();location.hash='lots';route()};
-const tb=document.getElementById('theme'),tm=document.querySelector('meta[name=theme-color]');
-const showT=t=>{tb.setAttribute('aria-label',t==='dark'?'Switch to light mode':'Switch to dark mode');tm.content=t==='dark'?'#0E0C09':'#F6F4EE'};
+  Object.assign(UI,{filter:'action',lastRescan:null,arrCert:null,flRound:20});await seed();location.hash='today';route()};
+const tm=document.querySelector('meta[name=theme-color]'),tbs=document.querySelectorAll('[data-set-theme]');
+const showT=t=>{tbs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.setTheme===t));tm.content=t==='dark'?'#0B0A09':'#1B1A17'};
 showT(document.documentElement.dataset.theme);
-tb.onclick=()=>{const t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('pp-theme',t)}catch(e){}showT(t)};
+tbs.forEach(b=>b.onclick=()=>{const t=b.dataset.setTheme;document.documentElement.dataset.theme=t;try{localStorage.setItem('pp-theme',t)}catch(e){}showT(t)});
+const menu=document.getElementById('menu'),openNav=o=>{document.body.classList.toggle('nav-open',o);menu.setAttribute('aria-expanded',o);menu.setAttribute('aria-label',o?'Close the menu':'Open the menu')};
+menu.onclick=()=>openNav(!document.body.classList.contains('nav-open'));document.getElementById('scrim').onclick=()=>openNav(false);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')openNav(false)});
+window.addEventListener('hashchange',()=>openNav(false));
 window.addEventListener('hashchange',()=>{route();window.scrollTo(0,0)});
 (async()=>{try{const t=JSON.parse(localStorage.getItem(KEY)||'null');if(t&&t.v===VER)S=t}catch(e){}
   if(!S)await seed();route()})();
